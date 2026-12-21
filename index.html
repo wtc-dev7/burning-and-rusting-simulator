@@ -2927,5 +2927,28 @@
             renderLoop();
         };
     </script>
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBexXd35izQ14hBfiO7iiUUOESRLg5X36E",
+    authDomain: "bdlab-stats.firebaseapp.com",
+    projectId: "bdlab-stats",
+    storageBucket: "bdlab-stats.firebasestorage.app",
+    messagingSenderId: "447928041443",
+    appId: "1:447928041443:web:e7cce92df82e06741eead6",
+    measurementId: "G-Z1NFZ8NQ3J"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
 </body>
 </html>
