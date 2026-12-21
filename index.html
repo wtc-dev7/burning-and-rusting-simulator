@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>空氣與燃燒實驗室 (BD-Lab+)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html {
+            font-size: 16px;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0b1120;
+            touch-action: none;
+            font-size: 1rem;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .lab-grid-bg {
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            box-shadow: inset 0 0 90px rgba(2, 6, 23, 0.85);
+        }
+        /* 預設淺灰藍主題（柔和不刺眼） */
+        body.light-theme {
+            background-color: #dce3ec;
+            color: #0f172a;
+        }
+        body.light-theme header {
+            background-color: rgba(226, 232, 240, 0.96);
+            border-bottom-color: #cbd5e1;
+        }
+        body.light-theme #cabinet-aside {
+            background-color: rgba(226, 232, 240, 0.96);
+            border-color: #cbd5e1;
+        }
+        body.light-theme #cabinet-toggle-btn {
+            background-color: #d6dde8;
+            color: #0f172a;
+            border-bottom-color: #cbd5e1;
+        }
+        body.light-theme #cabinet-content button {
+            background-color: #e8eef5;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+        body.light-theme #cabinet-content button:hover {
+            background-color: #d8e2ee;
+        }
+        body.light-theme #cabinet-bookmark-btn {
+            background-color: rgba(226, 232, 240, 0.96);
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+        body.light-theme #cabinet-bookmark-btn:hover {
+            background-color: #d8e2ee;
+        }
+        body.light-theme .lab-grid-bg {
+            background-color: #e2e8f0;
+            background-image:
+                linear-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+                linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+            box-shadow: inset 0 0 80px rgba(148, 163, 184, 0.35);
+        }
+        body.light-theme #info-card {
+            background-color: rgba(232, 238, 245, 0.96);
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+        body.light-theme #info-card #info-desc,
+        body.light-theme #info-card #info-toggle-text,
+        body.light-theme #info-card #gas-pie-section .text-slate-200 {
+            color: #1e293b;
+        }
+        body.light-theme #info-badge {
+            background-color: #dbe4ef;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        body.light-theme #watermark-center {
+            color: rgba(15, 23, 42, 0.07);
+        }
+        body.light-theme #watermark-corner {
+            background: linear-gradient(135deg, rgba(254, 243, 199, 0.94), rgba(253, 230, 138, 0.88));
+            border-color: #d97706;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.18);
+        }
+        body.light-theme #watermark-corner .wm-title {
+            color: #92400e;
+        }
+        body.light-theme #watermark-corner .wm-sub {
+            color: #78350f;
+        }
+        body.light-theme .dropdown-panel {
+            background-color: rgba(232, 238, 245, 0.98);
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+        body.light-theme .toast-light-card {
+            background-color: rgba(232, 238, 245, 0.96);
+            color: #0f172a;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .btn-press {
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="light-theme h-screen w-screen flex flex-col text-slate-100 text-base">
+
+    <!-- 頂部控制列 -->
+    <header class="bg-slate-900/95 border-b border-slate-700/80 px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2 z-30 shadow-lg shrink-0 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- 發現紀錄 -->
+            <button id="discovery-menu-btn" onclick="toggleDropdown('discovery-dropdown', 'discovery-menu-btn', event)" class="btn-press px-3 py-1.5 rounded-xl text-base font-bold bg-amber-600 hover:bg-amber-500 text-white border border-amber-400/70 shadow flex items-center gap-1.5 whitespace-nowrap">
+                <span>發現紀錄</span>
+                <span id="discovery-count-badge" class="mono text-base px-2 py-0.5 rounded-full bg-slate-950/50 text-amber-200">0/9</span>
+                <span class="text-amber-100">▾</span>
+            </button>
+
+            <button onclick="toggleFormulaModal(true)" class="btn-press px-3 py-1.5 rounded-xl text-base font-bold bg-violet-700 hover:bg-violet-600 text-white border border-violet-500/70 shadow whitespace-nowrap">
+                理化公式
+            </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- 時間加速切換（只保留 1x / 10x / 30x） -->
+            <button id="time-speed-btn" onclick="cycleTimeSpeed()" class="btn-press px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white border border-amber-400/70 text-base font-bold shadow mono whitespace-nowrap" title="切換時間加速倍率">
+                時間 1x
+            </button>
+
+            <!-- 拍照快照 (SVG) -->
+            <button onclick="captureLabSnapshot()" title="拍照快照" aria-label="拍照快照" class="btn-press p-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-500/70 shadow flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3.5"/>
+                </svg>
+            </button>
+
+            <!-- 靜音開關 (SVG) -->
+            <button id="header-mute-btn" onclick="toggleSoundEffects()" title="音效：開（點擊靜音）" aria-label="靜音開關" class="btn-press p-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white border border-teal-500/70 shadow flex items-center justify-center shrink-0">
+                <svg id="header-sound-on-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <svg id="header-sound-off-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="22" y1="9" x2="16" y2="15"/>
+                    <line x1="16" y1="9" x2="22" y2="15"/>
+                </svg>
+            </button>
+
+            <!-- 清除全部垃圾桶 (SVG) -->
+            <button onclick="clearAllEntities()" title="清除全部器材" aria-label="清除全部器材" class="btn-press p-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white border border-rose-500/70 shadow flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                </svg>
+            </button>
+
+            <!-- 實驗範本 -->
+            <button id="preset-menu-btn" onclick="toggleDropdown('preset-dropdown', 'preset-menu-btn', event)" class="btn-press px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white border border-teal-500/70 text-base font-bold flex items-center gap-1.5 shadow whitespace-nowrap">
+                <span>實驗範本</span>
+                <span class="text-teal-200">▾</span>
+            </button>
+
+            <!-- 亮暗主題切換 -->
+            <button id="theme-toggle-btn" onclick="toggleTheme()" class="btn-press px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 text-base font-bold shadow whitespace-nowrap">
+                🌙 深色
+            </button>
+
+            <!-- 設定 -->
+            <button id="settings-menu-btn" onclick="toggleDropdown('settings-dropdown', 'settings-menu-btn', event)" class="btn-press px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-base font-bold flex items-center gap-1.5 shadow whitespace-nowrap">
+                <span>設定</span>
+                <span class="text-sky-400">⚙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 獨立浮動下拉選單（fixed 定位，避免被 header overflow 裁切） -->
+    <div id="discovery-dropdown" class="dropdown-panel hidden fixed w-[calc(100vw-1rem)] sm:w-96 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl p-3.5 z-50 space-y-2.5 text-base">
+        <div class="flex items-center justify-between px-1 pb-2 border-b border-slate-500/40">
+            <div>
+                <div class="font-black text-amber-500 text-lg">空氣與燃燒現象清單</div>
+                <div class="text-base opacity-75">完成實驗操作即可解鎖紀錄</div>
+            </div>
+            <button onclick="resetDiscoveryCache()" class="btn-press px-3 py-1 rounded-lg bg-slate-700 hover:bg-rose-600 text-white border border-slate-500 text-base font-bold whitespace-nowrap">
+                清除
+            </button>
+        </div>
+        <div id="discovery-list-container" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+
+    <div id="preset-dropdown" class="dropdown-panel hidden fixed w-[calc(100vw-1rem)] sm:w-80 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl p-3 z-50 space-y-2 text-base">
+        <div class="font-bold opacity-75 px-1">快速載入教學實驗範本</div>
+        <button onclick="loadExperimentPreset('candle_jar'); closeAllDropdowns();" class="btn-press w-full p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left text-white space-y-1">
+            <div class="font-bold text-sky-300">1. 燭火缺氧熄滅</div>
+            <div class="text-slate-200 leading-snug">倒扣廣口瓶蓋住燃燒蠟燭，緩慢消耗氧氣 (O₂) 至熄滅。</div>
+        </button>
+        <button onclick="loadExperimentPreset('oxygen_prep'); closeAllDropdowns();" class="btn-press w-full p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left text-white space-y-1">
+            <div class="font-bold text-emerald-300">2. 雙氧水製氧與線香復燃</div>
+            <div class="text-slate-200 leading-snug">金針菇催化雙氧水 (H₂O₂) 產生氧氣 (O₂)，伸入線香檢驗。</div>
+        </button>
+        <button onclick="loadExperimentPreset('rust_compare'); closeAllDropdowns();" class="btn-press w-full p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left text-white space-y-1">
+            <div class="font-bold text-amber-300">3. 鋼絲絨球生鏽對照</div>
+            <div class="text-slate-200 leading-snug">無添加、滴水、滴醋對照，可開啟時間加速觀察。</div>
+        </button>
+        <button onclick="loadExperimentPreset('ignition_compare'); closeAllDropdowns();" class="btn-press w-full p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-left text-white space-y-1">
+            <div class="font-bold text-rose-300">4. 不同燃點比較</div>
+            <div class="text-slate-200 leading-snug">排列紙張、蠟燭、木材、木炭，以打火機加熱比較燃點。</div>
+        </button>
+    </div>
+
+    <div id="settings-dropdown" class="dropdown-panel hidden fixed w-[calc(100vw-1rem)] sm:w-72 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl p-3 z-50 space-y-2.5 text-base">
+        <button id="toggle-sound-btn" onclick="toggleSoundEffects()" class="btn-press w-full px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold shadow flex items-center justify-between">
+            <span>操作音效回饋</span>
+            <span id="toggle-sound-state">開</span>
+        </button>
+        <button id="toggle-badges-btn" onclick="toggleLabSetting('badges')" class="btn-press w-full px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold shadow flex items-center justify-between">
+            <span>燃燒三要素燈號</span>
+            <span id="toggle-badges-state">開</span>
+        </button>
+        <button id="toggle-gasbar-btn" onclick="toggleLabSetting('gasbar')" class="btn-press w-full px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold shadow flex items-center justify-between">
+            <span>廣口瓶氣體比例條</span>
+            <span id="toggle-gasbar-state">開</span>
+        </button>
+        <button id="toggle-o2thresh-btn" onclick="toggleLabSetting('o2thresh')" class="btn-press w-full px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold shadow flex items-center justify-between">
+            <span>氧氣門檻值</span>
+            <span id="toggle-o2thresh-state">開</span>
+        </button>
+        <button id="toggle-inffuel-btn" onclick="toggleLabSetting('inffuel')" class="btn-press w-full px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold shadow flex items-center justify-between">
+            <span>蠟燭/線香/打火機無限燃料</span>
+            <span id="toggle-inffuel-state">關</span>
+        </button>
+        <div class="border-t border-slate-500/40 pt-2.5 space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+                <span class="font-bold opacity-80">介面字體縮放</span>
+                <span id="font-scale-label" class="mono font-bold text-sky-500">100%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="changeUiFontScale(-0.1)" class="btn-press py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 font-bold text-white">A-</button>
+                <button onclick="resetUiFontScale()" class="btn-press py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 font-bold text-white">100%</button>
+                <button onclick="changeUiFontScale(0.1)" class="btn-press py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-500 font-bold text-white">A+</button>
+            </div>
+        </div>
+        <div class="border-t border-slate-500/40 pt-2.5 grid grid-cols-2 gap-2">
+            <button id="zoom-reset-btn" onclick="resetViewport()" class="btn-press py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 font-bold mono">
+                視角 100%
+            </button>
+            <button onclick="resetLaboratory(); closeAllDropdowns();" class="btn-press py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow">
+                重置實驗室
+            </button>
+        </div>
+    </div>
+
+    <!-- 主工作區 -->
+    <div class="flex-1 flex flex-col md:flex-row relative overflow-hidden">
+
+        <!-- 收合後留於螢幕左緣的小書籤 -->
+        <button id="cabinet-bookmark-btn" onclick="toggleCabinetDrawer()" title="展開器材櫃" class="hidden fixed md:absolute left-0 top-1/2 -translate-y-1/2 z-30 bg-slate-900/95 hover:bg-slate-800 border border-l-0 border-slate-600 rounded-r-2xl px-1.5 py-3.5 shadow-2xl flex flex-col items-center gap-1.5 text-slate-100 btn-press">
+            <span class="text-sky-500 text-sm font-black leading-none">▶</span>
+            <span class="text-sm font-black tracking-widest leading-tight" style="writing-mode: vertical-rl;">器材櫃</span>
+        </button>
+
+        <!-- 左側可折疊極簡器材櫃 -->
+        <aside id="cabinet-aside" class="bg-slate-900/95 border-t md:border-t-0 md:border-r border-slate-700/80 z-20 order-2 md:order-1 flex flex-col shrink-0 transition-all duration-200 md:w-56">
+            <button id="cabinet-toggle-btn" onclick="toggleCabinetDrawer()" class="w-full px-3.5 py-2 bg-slate-800/90 hover:bg-slate-800 border-b border-slate-700/80 flex items-center justify-between text-base font-bold text-slate-200">
+                <span id="cabinet-title-wrap" class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                    <span id="cabinet-title" class="truncate">課內實驗櫃</span>
+                </span>
+                <span id="cabinet-toggle-label" class="text-sky-500 shrink-0">收合 ◀</span>
+            </button>
+
+            <div class="px-2 pt-2 pb-1 grid grid-cols-2 gap-1.5 shrink-0 border-b border-slate-500/30">
+                <button id="tab-basic" onclick="switchCabinetTab('basic')" class="btn-press py-1.5 px-2 rounded-lg text-sm font-bold bg-sky-600 text-white shadow text-center whitespace-nowrap">
+                    課內實驗
+                </button>
+                <button id="tab-extra" onclick="switchCabinetTab('extra')" class="btn-press py-1.5 px-2 rounded-lg text-sm font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 text-center whitespace-nowrap">
+                    課外化學
+                </button>
+            </div>
+
+            <div id="cabinet-content" class="p-2.5 overflow-x-auto md:overflow-y-auto no-scrollbar max-h-24 md:max-h-full">
+                <div id="cabinet-items-grid" class="flex md:grid md:grid-cols-1 gap-2"></div>
+            </div>
+        </aside>
+
+        <!-- 中央互動畫布 -->
+        <main id="canvas-container" class="flex-1 relative lab-grid-bg order-1 md:order-2 overflow-hidden">
+            <canvas id="lab-canvas" class="block w-full h-full"></canvas>
+
+            <!-- 左上角：非阻斷式 Toast 提示 -->
+            <div id="toast-stack" class="pointer-events-none absolute top-3 left-3 z-30 flex flex-col gap-2 max-w-md w-[calc(100%-1.5rem)] sm:w-auto"></div>
+
+            <!-- 畫面中央極淡聲明浮水印 -->
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-10 select-none">
+                <div id="watermark-center" class="text-slate-300/[0.05] font-black text-2xl sm:text-4xl tracking-widest text-center px-6 leading-relaxed">
+                    空氣與燃燒模擬實驗室<br>
+                    <span class="text-lg sm:text-xl font-bold tracking-wider">模擬結果僅供教學參考，實際現象可能因環境而異</span>
+                </div>
+            </div>
+
+            <!-- 時間加速彩蛋 SVG（右下角延伸出邊界，10x=0.75%, 30x=1.5%） -->
+            <div id="mih-easter-egg" class="pointer-events-none absolute -right-24 -bottom-24 w-[78vw] max-w-[680px] h-[92vh] z-0 select-none transition-opacity duration-500" style="opacity: 0;">
+                <svg viewBox="0 0 500 620" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" style="transform: scale(-1, 1);">
+                    <defs>
+                        <linearGradient id="mihFeather" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#f472b6"/>
+                            <stop offset="55%" stop-color="#c084fc"/>
+                            <stop offset="100%" stop-color="#e2e8f0"/>
+                        </linearGradient>
+                        <linearGradient id="mihBody" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="60%" stop-color="#cbd5e1"/>
+                            <stop offset="100%" stop-color="#64748b"/>
+                        </linearGradient>
+                        <linearGradient id="mihGold" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="100%" stop-color="#ca8a04"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- 羽冠曲線 -->
+                    <path d="M210,140 C160,80 120,40 90,20 C115,65 145,105 185,150 Z" fill="url(#mihFeather)" stroke="#334155" stroke-width="2"/>
+                    <path d="M225,132 C190,70 165,28 145,8 C165,55 185,95 208,142 Z" fill="url(#mihFeather)" stroke="#334155" stroke-width="2"/>
+                    <path d="M242,126 C230,65 225,25 222,4 C228,50 232,90 235,135 Z" fill="url(#mihFeather)" stroke="#334155" stroke-width="2"/>
+                    <path d="M262,130 C285,72 308,35 335,16 C312,60 288,98 260,142 Z" fill="url(#mihFeather)" stroke="#334155" stroke-width="2"/>
+                    <path d="M275,142 C318,95 352,68 388,52 C350,92 312,122 272,155 Z" fill="url(#mihFeather)" stroke="#334155" stroke-width="2"/>
+                    <!-- 金色背環 -->
+                    <path d="M165,260 C95,295 85,405 160,445" fill="none" stroke="url(#mihGold)" stroke-width="18" stroke-linecap="round"/>
+                    <!-- 人型上半身曲線 -->
+                    <path d="M195,195 C155,198 115,212 88,238 C120,252 158,246 196,232 C202,265 198,298 188,330 L248,332 C258,298 262,258 258,225 C288,215 318,200 340,182 C302,188 266,192 232,192 Z" fill="url(#mihBody)" stroke="#1e293b" stroke-width="2.5"/>
+                    <!-- 頭部與藍金時鐘面盤 -->
+                    <path d="M225,85 C195,88 185,122 195,152 C205,178 242,186 260,158 C272,132 262,88 225,85 Z" fill="url(#mihBody)" stroke="#1e293b" stroke-width="2.5"/>
+                    <circle cx="228" cy="134" r="18" fill="#0284c7" stroke="url(#mihGold)" stroke-width="4"/>
+                    <circle cx="228" cy="134" r="11" fill="#0f172a"/>
+                    <path d="M228,134 L228,125 M228,134 L235,137" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- 馬身與前腿躍動曲線 -->
+                    <path d="M205,315 C165,335 148,382 158,432 C166,472 192,495 206,522 C192,550 182,580 175,605 L208,605 C215,575 232,542 248,510 C272,492 292,462 308,432 C332,452 362,465 395,468 C382,492 365,512 342,525 L356,552 C388,530 416,498 432,458 C395,428 360,398 335,365 C355,318 378,270 398,225 C418,218 435,208 446,192 C425,188 408,185 392,188 C382,165 372,145 362,130 C355,152 350,175 348,195 C318,228 282,272 248,312 Z" fill="url(#mihBody)" stroke="#1e293b" stroke-width="2.8"/>
+                    <!-- 馬頭金色眼罩與錶盤 -->
+                    <path d="M368,186 C358,196 356,222 368,238 L392,232 C398,215 394,196 385,186 Z" fill="url(#mihGold)" stroke="#1e293b" stroke-width="2"/>
+                    <circle cx="408" cy="184" r="14" fill="#0284c7" stroke="url(#mihGold)" stroke-width="3.5"/>
+                    <!-- 臀部時鐘輪 -->
+                    <ellipse cx="176" cy="408" rx="18" ry="26" fill="#0284c7" stroke="url(#mihGold)" stroke-width="4"/>
+                    <!-- 鞍帶曲線 -->
+                    <path d="M225,312 C238,358 265,392 308,408" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+                    <!-- 深紅韁繩 -->
+                    <path d="M180,248 C242,278 308,278 386,238" fill="none" stroke="#9f1239" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- 左下角浮水印 -->
+            <div id="watermark-corner" class="pointer-events-none hidden sm:block absolute bottom-3 left-3 z-10 select-none bg-gradient-to-br from-amber-950/90 via-yellow-950/85 to-slate-900/90 backdrop-blur-[2px] border border-amber-400/60 shadow-lg shadow-amber-950/30 rounded-xl px-3.5 py-2 max-w-[44%]">
+                <div class="wm-title font-black text-amber-300 text-lg tracking-wider leading-tight">BD-Lab+</div>
+                <div class="wm-sub text-base text-amber-100/90 font-medium leading-snug">本互動模擬由AI輔助生成，引用或改作請註明出處</div>
+            </div>
+
+            <!-- 右下角可收合資訊面板 -->
+            <div id="info-card" class="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-slate-900/95 backdrop-blur-md border border-slate-700/90 rounded-2xl shadow-2xl z-20 w-[calc(100%-1rem)] sm:w-96 max-w-sm transition-all">
+                <button onclick="toggleInfoPanel()" class="w-full px-3.5 py-2.5 flex items-center justify-between border-b border-slate-500/40 text-left">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="info-title" class="font-bold text-sky-500 text-lg truncate">實驗資訊面板</span>
+                        <span id="info-badge" class="px-2 py-0.5 rounded-full text-base font-bold bg-slate-800 border border-slate-600 text-slate-200 shrink-0">待選取</span>
+                    </div>
+                    <span id="info-toggle-text" class="text-base font-bold text-slate-300 shrink-0 ml-2">收合 ▼</span>
+                </button>
+
+                <div id="info-card-body" class="p-3 sm:p-3.5 text-base space-y-2.5 max-h-[42vh] overflow-y-auto no-scrollbar">
+                    <div id="info-desc" class="text-slate-200 leading-snug whitespace-pre-line">
+                        點選廣口瓶、蠟燭、可燃物、打火機或鋼絲絨球，即可查看即時狀態。
+                    </div>
+
+                    <!-- 氣體比例圓餅圖 -->
+                    <div id="gas-pie-section" class="hidden border-t border-slate-500/40 pt-2.5 flex items-center gap-3">
+                        <canvas id="gas-pie-canvas" width="112" height="112" class="shrink-0"></canvas>
+                        <div class="flex-1 space-y-1 mono text-base min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1.5 text-slate-200 truncate"><span class="w-3 h-3 rounded-sm inline-block bg-blue-500 shrink-0"></span>氮氣 (N₂)</span>
+                                <span id="gas-n2-val" class="font-bold text-blue-500 shrink-0">78.0%</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1.5 text-slate-200 truncate"><span class="w-3 h-3 rounded-sm inline-block bg-emerald-400 shrink-0"></span>氧氣 (O₂)</span>
+                                <span id="gas-o2-val" class="font-bold text-emerald-600 shrink-0">21.0%</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1.5 text-slate-200 truncate"><span class="w-3 h-3 rounded-sm inline-block bg-orange-500 shrink-0"></span>二氧化碳 (CO₂)</span>
+                                <span id="gas-co2-val" class="font-bold text-orange-500 shrink-0">0.04%</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-1.5 text-slate-200 truncate"><span class="w-3 h-3 rounded-sm inline-block bg-fuchsia-400 shrink-0"></span>其他氣體</span>
+                                <span id="gas-other-val" class="font-bold text-fuchsia-600 shrink-0">0.96%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between gap-2 text-base pt-2 border-t border-slate-500/40">
+                        <span class="text-amber-600 font-bold shrink-0">溫度 / 狀態：</span>
+                        <span id="info-temp-state" class="text-amber-700 font-bold text-right">25.0°C · 室溫</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 理化公式彈窗 -->
+            <div id="formula-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+                <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden text-slate-100">
+                    <div class="px-5 py-4 bg-slate-800 border-b border-slate-700 flex items-center justify-between shrink-0">
+                        <h2 class="font-black text-xl text-white">空氣與燃燒：理化公式與原理一覽表</h2>
+                        <button onclick="toggleFormulaModal(false)" class="btn-press px-4 py-1.5 rounded-xl bg-slate-700 hover:bg-rose-600 text-white text-base font-bold">
+                            關閉 ✕
+                        </button>
+                    </div>
+                    <div class="p-5 overflow-y-auto space-y-5 text-base leading-relaxed">
+                        <section class="bg-slate-800/70 border border-emerald-500/35 rounded-2xl p-4 space-y-2">
+                            <h3 class="font-bold text-emerald-300 text-lg">國小自然：空氣組成、燃燒三要素、製氧與生鏽</h3>
+                            <ul class="space-y-1.5 list-disc pl-6">
+                                <li>空氣組成：氮氣 (N₂) 約 78%、氧氣 (O₂) 約 21%、二氧化碳 (CO₂) 與其他氣體約 1%。</li>
+                                <li>燃燒三要素：可燃物、助燃物（氧氣）、溫度達到燃點。</li>
+                                <li>雙氧水製氧與催化劑：加入金針菇、馬鈴薯、胡蘿蔔或二氧化錳等催化劑，可<strong>加速</strong>雙氧水分解產生氧氣，但<strong>不會增加氧氣的總產量</strong>（總產量只取決於雙氧水的量；加入更多催化劑也只會讓反應變快，不會生出更多氧氣）。</li>
+                                <li>高氧環境下燃燒會更劇烈、火焰更大，且消耗氧氣更快。</li>
+                            </ul>
+                        </section>
+                        <section class="bg-slate-800/70 border border-sky-500/35 rounded-2xl p-4 space-y-2">
+                            <h3 class="font-bold text-sky-300 text-lg">國中理化：化學反應方程式與當量</h3>
+                            <ul class="space-y-1.5 list-disc pl-6">
+                                <li>雙氧水催化分解：<span class="mono text-amber-200">2H₂O₂ → 2H₂O + O₂↑</span>（釋放氧氣後會保留液態水 H₂O；催化劑反應前後質量與性質不變）。</li>
+                                <li>酸鹼產氣：<span class="mono text-amber-200">NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑</span>。</li>
+                                <li>澄清石灰水檢驗：<span class="mono text-amber-200">Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O</span>（白色混濁）。</li>
+                                <li>常見燃點：紙張 233°C ＜ 蠟燭 250°C ＜ 木材 300°C ＜ 木炭 370°C ＜ 鋼絲絨 420°C。</li>
+                            </ul>
+                        </section>
+                        <section class="bg-slate-800/70 border border-amber-500/35 rounded-2xl p-4 space-y-2">
+                            <h3 class="font-bold text-amber-300 text-lg">課外補充：為什麼只有特定物質能當作催化劑？</h3>
+                            <ul class="space-y-1.5 list-disc pl-6">
+                                <li><strong>生物性催化劑（金針菇、馬鈴薯、胡蘿蔔等）</strong>：這些生鮮蔬果或真菌組織內富含<strong>過氧化氫酶（Catalase，一種酵素）</strong>，能專一性分解細胞代謝產生的雙氧水。其他蔬果因酵素含量極低（或經過高溫煮熟導致酵素蛋白質變性失活），就幾乎無法加速雙氧水分解。</li>
+                                <li><strong>無機催化劑（二氧化錳 MnO₂）</strong>：屬於過渡金屬氧化物，表面具有豐富的催化活性位點，能大幅降低雙氧水分解所需的<strong>活化能</strong>，且不受高溫破壞，少量即可反覆、劇烈地催化反應。</li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 危險操作安全警示彈窗 -->
+            <div id="danger-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div class="bg-slate-900 border-2 border-rose-500 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden text-slate-100">
+                    <div class="px-5 py-4 bg-rose-950 border-b border-rose-500/50 flex items-center gap-2.5">
+                        <span class="text-2xl">⚠️</span>
+                        <h2 class="font-black text-xl text-rose-200">危險警示：打火機爆炸！</h2>
+                    </div>
+                    <div class="p-5 space-y-3 text-base leading-relaxed">
+                        <p class="font-bold text-rose-300">切勿加熱打火機，或將打火機靠太近。</p>
+                        <p class="text-slate-300">內部高壓丁烷受熱膨脹會引發爆裂，並可能引起連鎖爆炸。</p>
+                        <button onclick="toggleDangerModal(false)" class="btn-press w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black shadow-lg mt-2">
+                            我知道了
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('lab-canvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+        const pieCanvas = document.getElementById('gas-pie-canvas');
+        const pieCtx = pieCanvas.getContext('2d');
+
+        // 主題設定（預設淺色）
+        let isLightTheme = true;
+        function applyTheme() {
+            document.body.classList.toggle('light-theme', isLightTheme);
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.textContent = isLightTheme ? '🌙 深色' : '☀️ 淺色';
+        }
+        function toggleTheme() {
+            isLightTheme = !isLightTheme;
+            try { localStorage.setItem('bd_lab_theme', isLightTheme ? 'light' : 'dark'); } catch (e) {}
+            applyTheme();
+            updateInfoPanel();
+            playLabSound('click');
+        }
+        try {
+            const savedTheme = localStorage.getItem('bd_lab_theme');
+            if (savedTheme === 'dark') isLightTheme = false;
+        } catch (e) {}
+
+        // 視角與縮放
+        let viewScale = 1.0;
+        let viewOffset = { x: 0, y: 0 };
+        const MIN_SCALE = 0.5, MAX_SCALE = 2.0;
+        let activePointers = new Map();
+        let initialPinchDist = 0, initialPinchScale = 1.0;
+        let initialPinchCenter = { x: 0, y: 0 }, initialViewOffset = { x: 0, y: 0 };
+        let isPanning = false, panStart = { x: 0, y: 0 };
+
+        // 狀態
+        let currentTab = 'basic';
+        let isCabinetCollapsed = false;
+        let isInfoCollapsed = false;
+        let soundEnabled = true;
+        let showCombustionBadges = true;
+        let showJarGasBar = true;
+        let showO2Threshold = true;
+        let infiniteFuelMode = false;
+        let uiFontScale = 1.0;
+        const timeSpeedOptions = [1, 10, 30];
+        let timeSpeedIdx = 0;
+        let timeSpeed = 1;
+
+        let selectedEntity = null;
+        let draggingEntity = null;
+        let dragOffset = { x: 0, y: 0 };
+        let pointerDownPos = null;
+
+        let jars = [], props = [], lighters = [], incenses = [], particles = [];
+        let explosionParticles = [], explosionShockwaves = [];
+        let explosionFlashAlpha = 0, screenShakeFrames = 0;
+        let pendingExplosionAlert = false, dangerModalTimer = null, lighterChainQueue = [];
+        let tickCount = 0, nextIdNum = 1, spawnSeq = 0;
+
+        // 多元實驗室音效系統 (Web Audio API 合成)
+        let audioCtx = null;
+        let noiseBuffer = null;
+        const lastSoundAt = {};
+
+        function getNoiseBuffer() {
+            if (!audioCtx) return null;
+            if (!noiseBuffer) {
+                const len = audioCtx.sampleRate * 1.0;
+                noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            }
+            return noiseBuffer;
+        }
+
+        function playNoise(duration, filterType, freqStart, freqEnd, gainPeak, now) {
+            const buf = getNoiseBuffer();
+            if (!buf) return;
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = filterType;
+            filter.frequency.setValueAtTime(freqStart, now);
+            if (freqEnd !== freqStart) filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+            const g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.015, duration * 0.2));
+            g.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+            src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+            const offset = Math.random() * Math.max(0.01, 0.95 - duration);
+            src.start(now, offset, duration);
+        }
+
+        function playLabSound(type, minIntervalMs = 0) {
+            if (!soundEnabled) return;
+            const ts = performance.now();
+            if (minIntervalMs > 0 && lastSoundAt[type] && ts - lastSoundAt[type] < minIntervalMs) return;
+            lastSoundAt[type] = ts;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(680, now);
+                    g.gain.setValueAtTime(0.05, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.start(now); osc.stop(now + 0.05);
+                } else if (type === 'spawn') {
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(540, now + 0.07);
+                    g.gain.setValueAtTime(0.07, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now); osc.stop(now + 0.085);
+                } else if (type === 'delete') {
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.09);
+                    g.gain.setValueAtTime(0.06, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'lid') {
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(920, now);
+                    osc.frequency.exponentialRampToValueAtTime(460, now + 0.06);
+                    g.gain.setValueAtTime(0.07, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now); osc.stop(now + 0.075);
+                } else if (type === 'lid_rattle') {
+                    // 超壓 >= 85% 時透明板震動敲擊瓶口的乒乒乓乓聲
+                    const hits = Math.random() < 0.7 ? 2 : 1;
+                    for (let h = 0; h < hits; h++) {
+                        const t0 = now + h * (0.042 + Math.random() * 0.025);
+                        const baseFreq = 950 + Math.random() * 520;
+                        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.connect(g); g.connect(audioCtx.destination);
+                        osc.frequency.setValueAtTime(baseFreq, t0);
+                        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.52, t0 + 0.032);
+                        g.gain.setValueAtTime(0.065, t0);
+                        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.036);
+                        osc.start(t0); osc.stop(t0 + 0.04);
+                        playNoise(0.026, 'bandpass', 2100 + Math.random() * 900, 1200, 0.048, t0);
+                    }
+                } else if (type === 'cork_pop') {
+                    // 軟木塞「啵！」打開音效 + 氣體衝出聲
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(185, now);
+                    osc.frequency.exponentialRampToValueAtTime(590, now + 0.045);
+                    g.gain.setValueAtTime(0.24, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+                    osc.start(now); osc.stop(now + 0.08);
+                    playNoise(0.11, 'bandpass', 1650, 650, 0.18, now + 0.015);
+                } else if (type === 'invert') {
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(480, now + 0.12);
+                    g.gain.setValueAtTime(0.06, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                    osc.start(now); osc.stop(now + 0.14);
+                } else if (type === 'drop') {
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+                    g.gain.setValueAtTime(0.075, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                    osc.start(now); osc.stop(now + 0.09);
+                } else if (type === 'pour') {
+                    playNoise(0.22, 'bandpass', 700, 1400, 0.07, now);
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(560, now + 0.18);
+                    g.gain.setValueAtTime(0.04, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+                    osc.start(now); osc.stop(now + 0.2);
+                } else if (type === 'powder') {
+                    playNoise(0.14, 'highpass', 2400, 3800, 0.055, now);
+                } else if (type === 'ignite') {
+                    // 打火石摩擦 + 火焰點著聲
+                    playNoise(0.06, 'highpass', 3200, 4800, 0.09, now);
+                    playNoise(0.16, 'lowpass', 900, 320, 0.11, now + 0.03);
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(190, now + 0.02);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+                    g.gain.setValueAtTime(0.08, now + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now + 0.02); osc.stop(now + 0.17);
+                } else if (type === 'relight') {
+                    // 高氧「呼！」復燃聲
+                    playNoise(0.28, 'bandpass', 500, 1800, 0.16, now);
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.2);
+                    g.gain.setValueAtTime(0.09, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now); osc.stop(now + 0.23);
+                } else if (type === 'extinguish') {
+                    // 熄滅「嘶～」聲
+                    playNoise(0.26, 'bandpass', 1800, 520, 0.09, now);
+                } else if (type === 'burn_normal') {
+                    // 持續重疊的火焰燃燒聲 + 輕微劈啪
+                    playNoise(0.40, 'lowpass', 420, 320, 0.042, now);
+                    if (Math.random() < 0.55) playNoise(0.06, 'bandpass', 1600 + Math.random() * 800, 1100, 0.025, now + 0.04);
+                } else if (type === 'burn_o2') {
+                    // 高氧持續強勁助燃呼呼火聲 + 不規則細微劈啪
+                    const baseFreq = 460 + Math.random() * 140;
+                    playNoise(0.42, 'lowpass', baseFreq, baseFreq * 0.9, 0.075, now);
+                    playNoise(0.32, 'bandpass', 720 + Math.random() * 160, 680, 0.032, now);
+                    if (Math.random() < 0.45) {
+                        playNoise(0.035, 'bandpass', 1900 + Math.random() * 1100, 1200, 0.028, now + 0.02 + Math.random() * 0.08);
+                    }
+                } else if (type === 'fizz') {
+                    // 汽水般冒泡泡與細微氣泡破滅聲
+                    playNoise(0.24, 'bandpass', 2200, 3600, 0.028, now);
+                    for (let b = 0; b < 3; b++) {
+                        const t0 = now + b * 0.055 + Math.random() * 0.02;
+                        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.connect(g); g.connect(audioCtx.destination);
+                        const f0 = 520 + Math.random() * 750;
+                        osc.frequency.setValueAtTime(f0, t0);
+                        osc.frequency.exponentialRampToValueAtTime(f0 * 2.1, t0 + 0.028);
+                        g.gain.setValueAtTime(0.028, t0);
+                        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.032);
+                        osc.start(t0); osc.stop(t0 + 0.035);
+                    }
+                } else if (type === 'tick') {
+                    // 10x 時間加速滴答聲
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(1120, now);
+                    osc.frequency.exponentialRampToValueAtTime(720, now + 0.018);
+                    g.gain.setValueAtTime(0.032, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+                    osc.start(now); osc.stop(now + 0.025);
+                } else if (type === 'tick_fast') {
+                    // 30x 時間加速快速滴答聲
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(1560, now);
+                    osc.frequency.exponentialRampToValueAtTime(980, now + 0.012);
+                    g.gain.setValueAtTime(0.03, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+                    osc.start(now); osc.stop(now + 0.018);
+                } else if (type === 'unlock') {
+                    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.connect(g); g.connect(audioCtx.destination);
+                        const t0 = now + idx * 0.07;
+                        osc.frequency.setValueAtTime(freq, t0);
+                        g.gain.setValueAtTime(0.07, t0);
+                        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+                        osc.start(t0); osc.stop(t0 + 0.19);
+                    });
+                } else if (type === 'explosion') {
+                    playNoise(0.75, 'lowpass', 950, 120, 0.34, now);
+                    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.exponentialRampToValueAtTime(24, now + 0.78);
+                    g.gain.setValueAtTime(0.28, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+                    osc.start(now); osc.stop(now + 0.85);
+                }
+            } catch (e) {}
+        }
+
+        const CABINET_SVGS = {
+            jar: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><rect x="9" y="4" width="14" height="3.5" rx="1.5" fill="#0284c7" stroke="#0369a1" stroke-width="1.2"/><path d="M8.5 8.5h15a2.5 2.5 0 0 1 2.5 2.5v14a3.5 3.5 0 0 1-3.5 3.5h-13A3.5 3.5 0 0 1 6 25V11a2.5 2.5 0 0 1 2.5-2.5Z" fill="#bae6fd" fill-opacity="0.35" stroke="#475569" stroke-width="1.6"/><path d="M9.5 12.5v11" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/></svg>`,
+            lighter: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M16 2.5c2 2.8 3.5 4.8 3.5 6.8a3.5 3.5 0 1 1-7 0c0-2 1.5-4 3.5-6.8Z" fill="#f97316"/><path d="M16 5.5c1 1.4 1.7 2.4 1.7 3.5a1.7 1.7 0 1 1-3.4 0c0-1.1.7-2.1 1.7-3.5Z" fill="#fde047"/><rect x="11" y="13" width="10" height="4.5" rx="1.2" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><rect x="18" y="14.2" width="3.5" height="3" rx="0.8" fill="#dc2626"/><rect x="10.5" y="17.5" width="11" height="11" rx="2.2" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/><rect x="12.2" y="19" width="2.2" height="7" rx="1" fill="#ffffff" opacity="0.4"/><rect x="10.5" y="26.5" width="11" height="2.5" rx="1" fill="#1e293b"/></svg>`,
+            incense: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M23 7c-1-1.5 1.5-2.5.5-4" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/><line x1="6.5" y1="26" x2="11" y2="21.5" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/><line x1="11" y1="21.5" x2="22.5" y2="10" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/><circle cx="23.2" cy="9.3" r="2.2" fill="#ef4444"/><circle cx="23.2" cy="9.3" r="1" fill="#fde047"/></svg>`,
+            candle: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M16 3c2.2 3 3.6 5.2 3.6 7.2a3.6 3.6 0 1 1-7.2 0c0-2 1.4-4.2 3.6-7.2Z" fill="#fb923c"/><path d="M16 6.2c1.1 1.5 1.8 2.6 1.8 3.7a1.8 1.8 0 1 1-3.6 0c0-1.1.7-2.2 1.8-3.7Z" fill="#fef08a"/><line x1="16" y1="13.5" x2="16" y2="16" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/><rect x="11" y="16" width="10" height="13" rx="2" fill="#e11d48" stroke="#9f1239" stroke-width="1.2"/><ellipse cx="16" cy="16.8" rx="4.2" ry="1.4" fill="#fda4af"/></svg>`,
+            paper: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M7 5.5A1.5 1.5 0 0 1 8.5 4H20l5 5v17.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 7 26.5v-21Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><path d="M20 4v5h5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.3" stroke-linejoin="round"/><line x1="10.5" y1="14" x2="21.5" y2="14" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/><line x1="10.5" y1="18.5" x2="21.5" y2="18.5" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/><line x1="10.5" y1="23" x2="17" y2="23" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+            wood: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><rect x="4" y="10.5" width="24" height="11" rx="3.5" fill="#92400e" stroke="#451a03" stroke-width="1.4"/><ellipse cx="7.5" cy="16" rx="2.8" ry="5" fill="#fde68a" stroke="#78350f" stroke-width="1.2"/><circle cx="7.5" cy="16" r="1.1" fill="#92400e"/><path d="M12.5 14h11M14 18h8.5" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+            charcoal: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M6 19.5 9.5 10l8-3 8.5 5-1.5 10.5-9 3.5-8-2.5L6 19.5Z" fill="#334155" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 10 16 15l9.5-3M16 15l-.5 11" stroke="#475569" stroke-width="1.3"/><circle cx="12.5" cy="19.5" r="1" fill="#64748b"/><circle cx="20.5" cy="17.5" r="1.1" fill="#64748b"/></svg>`,
+            h2o2: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><rect x="12.5" y="3.5" width="7" height="3.5" rx="1" fill="#0284c7"/><path d="M13 7h6l2.5 4.5v14a2.5 2.5 0 0 1-2.5 2.5h-6a2.5 2.5 0 0 1-2.5-2.5v-14L13 7Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/><rect x="11" y="14.5" width="10" height="7" rx="1" fill="#38bdf8" fill-opacity="0.45"/><circle cx="14.5" cy="23.5" r="1" fill="#0284c7"/><circle cx="17.8" cy="22.5" r="0.9" fill="#0284c7"/></svg>`,
+            enoki: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M10 27c0-5 .5-11 1-14M16 27c0-6 0-12 0-16M22 27c0-5-.5-10-1-13" stroke="#fef3c7" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11" cy="11.5" rx="3.2" ry="2.2" fill="#fde68a" stroke="#d97706" stroke-width="1"/><ellipse cx="16" cy="9.5" rx="3.5" ry="2.4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/><ellipse cx="21" cy="12.5" rx="3" ry="2.1" fill="#fde68a" stroke="#d97706" stroke-width="1"/><path d="M8 26.5h16" stroke="#d97706" stroke-width="2" stroke-linecap="round"/></svg>`,
+            steel_wool: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><circle cx="16" cy="16" r="10.5" fill="#64748b" stroke="#334155" stroke-width="1.4"/><path d="M10 13c2-3 7-3 9 0s-1 6-5 6-5-3-2-5M15 10c4-1 7 2 6 6s-5 6-8 4" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/><path d="M11 20c3 2 8 1 9-3" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+            water: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M16 4.5C16 4.5 8.5 14 8.5 19.5a7.5 7.5 0 0 0 15 0C23.5 14 16 4.5 16 4.5Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/><path d="M12.5 19.5a3.5 3.5 0 0 0 3.5 3.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/></svg>`,
+            drip_vinegar: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M19.5 4.5a2.8 2.8 0 0 1 4 4l-3 3-4-4 3-3Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/><path d="M16.5 7.5 9 15l-2 4.5 4.5-2 7.5-7.5" fill="#fef9c3" stroke="#475569" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.5 23.5s-2 2.5-2 3.8a2 2 0 0 0 4 0c0-1.3-2-3.8-2-3.8Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/></svg>`,
+            mno2: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M5 24.5 11.5 13l4.5-2.5 5 3.5 6 10.5H5Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13" cy="18" r="1.2" fill="#64748b"/><circle cx="18" cy="20.5" r="1.3" fill="#475569"/><circle cx="15.5" cy="14.5" r="1" fill="#64748b"/><circle cx="21" cy="22.5" r="1" fill="#64748b"/></svg>`,
+            potato: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M7.5 17.5c-1.5-5 3-10.5 9.5-11 6-.5 10.5 3.5 9.5 9.5-.8 5-5.5 9.5-11.5 9.5-4.5 0-6.5-3.5-7.5-8Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/><circle cx="13" cy="13.5" r="1.2" fill="#854d0e"/><circle cx="20" cy="12" r="1.1" fill="#854d0e"/><circle cx="17" cy="19" r="1.2" fill="#854d0e"/></svg>`,
+            carrot: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M21.5 7.5c1-2.5 3-3.5 4.5-3.5M21.5 7.5c2.5-1 4.5.5 5 2M21.5 7.5c-.5-2.5 0-4.5 1-5.5" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/><path d="M18.5 7.5c2.5 0 4.5 2 4.5 4.5 0 2.5-12.5 14-16 14-1.5 0-1.5-1-1.5-1.5 0-3.5 10.5-17 13-17Z" fill="#f97316" stroke="#c2410c" stroke-width="1.4"/><path d="M14 13l2.5 2.5M10.5 17.5l2 2" stroke="#fdba74" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+            limewater: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M8 7h16l-1.5 18a2.5 2.5 0 0 1-2.5 2h-8a2.5 2.5 0 0 1-2.5-2L8 7Z" fill="#e2e8f0" fill-opacity="0.3" stroke="#475569" stroke-width="1.6"/><path d="M9.2 15h13.6l-.8 9.5a1.8 1.8 0 0 1-1.8 1.5h-8.4a1.8 1.8 0 0 1-1.8-1.5L9.2 15Z" fill="#f1f5f9" fill-opacity="0.85"/><line x1="7" y1="7" x2="25" y2="7" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></svg>`,
+            baking_soda: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><path d="M6 25 11.5 14l4.5-2 4.5 2.5L26 25H6Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" stroke-linejoin="round"/><circle cx="14" cy="19" r="1" fill="#cbd5e1"/><circle cx="18" cy="21" r="1" fill="#cbd5e1"/><circle cx="16" cy="16" r="0.9" fill="#cbd5e1"/></svg>`,
+            vinegar_bottle: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" class="shrink-0"><rect x="13" y="3.5" width="6" height="3.5" rx="1" fill="#ca8a04"/><path d="M13.5 7h5l3 5v13.5a2.5 2.5 0 0 1-2.5 2.5h-6a2.5 2.5 0 0 1-2.5-2.5V12l3-5Z" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/><rect x="11.5" y="15" width="9" height="6.5" rx="1" fill="#f59e0b" fill-opacity="0.55"/></svg>`
+        };
+
+        const CABINET_DATA = {
+            basic: [
+                { category: '容器與工具', items: [
+                    { icon: CABINET_SVGS.jar, name: '廣口瓶', action: () => spawnJar(false) },
+                    { icon: CABINET_SVGS.lighter, name: '打火機', action: () => spawnLighter() },
+                    { icon: CABINET_SVGS.incense, name: '線香', action: () => spawnIncense() }
+                ]},
+                { category: '可燃物', items: [
+                    { icon: CABINET_SVGS.candle, name: '蠟燭', action: () => spawnProp('candle') },
+                    { icon: CABINET_SVGS.paper, name: '紙張', action: () => spawnProp('paper') },
+                    { icon: CABINET_SVGS.wood, name: '木材', action: () => spawnProp('wood') },
+                    { icon: CABINET_SVGS.charcoal, name: '木炭', action: () => spawnProp('charcoal') }
+                ]},
+                { category: '製氧藥劑', items: [
+                    { icon: CABINET_SVGS.h2o2, name: '雙氧水 (H₂O₂)', action: () => addToSelectedJar('h2o2') },
+                    { icon: CABINET_SVGS.enoki, name: '金針菇', action: () => addToSelectedJar('enoki') }
+                ]},
+                { category: '生鏽實驗', items: [
+                    { icon: CABINET_SVGS.steel_wool, name: '鋼絲絨球', action: () => spawnProp('steel_wool') },
+                    { icon: CABINET_SVGS.water, name: '滴水', action: () => addLiquidToWool('water') },
+                    { icon: CABINET_SVGS.drip_vinegar, name: '滴醋', action: () => addLiquidToWool('vinegar') }
+                ]}
+            ],
+            extra: [
+                { category: '容器與工具', items: [
+                    { icon: CABINET_SVGS.jar, name: '廣口瓶', action: () => spawnJar(false) },
+                    { icon: CABINET_SVGS.lighter, name: '打火機', action: () => spawnLighter() },
+                    { icon: CABINET_SVGS.incense, name: '線香', action: () => spawnIncense() }
+                ]},
+                { category: '進階催化劑', items: [
+                    { icon: CABINET_SVGS.mno2, name: '二氧化錳 (MnO₂)', action: () => addToSelectedJar('mno2') },
+                    { icon: CABINET_SVGS.potato, name: '馬鈴薯', action: () => addToSelectedJar('potato') },
+                    { icon: CABINET_SVGS.carrot, name: '胡蘿蔔', action: () => addToSelectedJar('carrot') }
+                ]},
+                { category: '二氧化碳與檢驗', items: [
+                    { icon: CABINET_SVGS.limewater, name: '澄清石灰水 (Ca(OH)₂)', action: () => addToSelectedJar('limewater') },
+                    { icon: CABINET_SVGS.baking_soda, name: '小蘇打 (NaHCO₃)', action: () => addToSelectedJar('baking_soda') },
+                    { icon: CABINET_SVGS.vinegar_bottle, name: '白醋 / 乙酸 (CH₃COOH)', action: () => addToSelectedJar('vinegar') }
+                ]}
+            ]
+        };
+
+        // 浮動下拉選單控制
+        function closeAllDropdowns() {
+            ['discovery-dropdown', 'preset-dropdown', 'settings-dropdown'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+        function toggleDropdown(menuId, btnId, e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById(menuId);
+            const btn = document.getElementById(btnId);
+            const willOpen = menu.classList.contains('hidden');
+            closeAllDropdowns();
+            if (!willOpen) return;
+            const rect = btn.getBoundingClientRect();
+            menu.style.top = `${rect.bottom + 8}px`;
+            if (menuId === 'discovery-dropdown') {
+                menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 392))}px`;
+                menu.style.right = 'auto';
+                renderDiscoveryList();
+            } else {
+                menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+                menu.style.left = 'auto';
+            }
+            menu.classList.remove('hidden');
+            playLabSound('click');
+        }
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.dropdown-panel') && !e.target.closest('header button')) closeAllDropdowns();
+        });
+
+        // Toast 提示
+        const shownOnceToasts = new Set();
+        function showToast(title, message, variant = 'amber', onceKey = null) {
+            if (onceKey) {
+                if (shownOnceToasts.has(onceKey)) return;
+                shownOnceToasts.add(onceKey);
+            }
+            const stack = document.getElementById('toast-stack');
+            if (!stack) return;
+            const darkColors = {
+                amber: 'border-amber-400/90 bg-slate-900/95 text-amber-200',
+                yellow: 'border-amber-200 bg-amber-400 text-slate-950 font-black',
+                rose: 'border-rose-400/90 bg-slate-900/95 text-rose-200',
+                emerald: 'border-emerald-400/90 bg-slate-900/95 text-emerald-200',
+                sky: 'border-sky-400/90 bg-slate-900/95 text-sky-200'
+            };
+            const lightColors = {
+                amber: 'toast-light-card border-amber-500 text-amber-900',
+                yellow: 'border-amber-500 bg-amber-200 text-slate-950 font-black',
+                rose: 'toast-light-card border-rose-500 text-rose-900',
+                emerald: 'toast-light-card border-emerald-500 text-emerald-900',
+                sky: 'toast-light-card border-sky-500 text-sky-900'
+            };
+            const card = document.createElement('div');
+            const palette = isLightTheme ? lightColors : darkColors;
+            card.className = `border-2 rounded-2xl px-4 py-2.5 shadow-xl transition-all duration-300 text-base ${palette[variant] || palette.amber}`;
+            const titleCls = (isLightTheme || variant === 'yellow') ? 'font-black text-slate-950' : 'font-black text-white';
+            card.innerHTML = `<div class="${titleCls}">${title}</div><div class="mt-0.5 leading-snug">${message}</div>`;
+            stack.appendChild(card);
+            while (stack.children.length > 3) stack.removeChild(stack.firstChild);
+            setTimeout(() => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(-8px)';
+                setTimeout(() => card.remove(), 300);
+            }, 3800);
+        }
+
+        // 現象解鎖
+        const DISCOVERY_STORAGE_KEY = 'bd_lab_plus_air_v2';
+        const DISCOVERABLE = [
+            { id: 'candle_out', name: '燭火缺氧熄滅', hint: '倒扣或密封廣口瓶蓋住燃燒蠟燭，直到瓶內氧氣消耗至無法助燃而熄滅' },
+            { id: 'o2_make', name: '雙氧水催化製氧', hint: '廣口瓶加入雙氧水 (H₂O₂) 並投入金針菇或二氧化錳 (MnO₂)' },
+            { id: 'incense_relight', name: '高氧線香復燃', hint: '將餘燼線香伸入高濃度氧氣 (O₂) 的廣口瓶' },
+            { id: 'incense_out', name: '二氧化碳滅火', hint: '將線香伸入高濃度二氧化碳 (CO₂) 的廣口瓶' },
+            { id: 'ignite_paper', name: '低燃點起火', hint: '開啟打火機加熱紙張至 233°C 開始燃燒' },
+            { id: 'turn_ash', name: '燒成灰燼', hint: '讓紙張、木材或木炭燃燒擴散至整塊並燒成灰燼' },
+            { id: 'rust_vinegar', name: '酸性加速生鏽', hint: '對廣口瓶內的鋼絲絨球滴醋並加速時間觀察' },
+            { id: 'spill_out', name: '顛倒傾瀉掉落', hint: '將裝有內容物的廣口瓶上下顛倒且未密封' },
+            { id: 'prop_relight', name: '高溫餘燼復燃', hint: '可燃物在瓶內缺氧熄滅後，趁溫度仍高於燃點時開蓋恢復氧氣使其復燃' },
+            { id: 'pressure_pop', name: '氣壓頂開瓶蓋', hint: '在密封廣口瓶內持續產氣，使氣壓達 100% 頂開透明板' }
+        ];
+        let discovered = new Set();
+        try {
+            const saved = JSON.parse(localStorage.getItem(DISCOVERY_STORAGE_KEY) || '[]');
+            if (Array.isArray(saved)) saved.forEach(id => discovered.add(id));
+        } catch (e) {}
+        function unlock(id) {
+            const meta = DISCOVERABLE.find(d => d.id === id);
+            if (!meta || discovered.has(id)) return;
+            discovered.add(id);
+            try { localStorage.setItem(DISCOVERY_STORAGE_KEY, JSON.stringify([...discovered])); } catch (e) {}
+            renderDiscoveryList();
+            playLabSound('unlock');
+            showToast('解鎖實驗現象', meta.name, 'emerald');
+        }
+        function renderDiscoveryList() {
+            document.getElementById('discovery-count-badge').textContent = `${discovered.size}/${DISCOVERABLE.length}`;
+            const box = document.getElementById('discovery-list-container');
+            box.innerHTML = '';
+            DISCOVERABLE.forEach(item => {
+                const ok = discovered.has(item.id);
+                const div = document.createElement('div');
+                div.className = ok
+                    ? 'p-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/60'
+                    : 'p-2.5 rounded-xl bg-slate-500/15 border border-slate-500/40 opacity-80';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-base">${item.name}</span>
+                        <span class="text-base font-bold ${ok ? 'text-emerald-600' : 'opacity-60'}">${ok ? '已達成' : '未解鎖'}</span>
+                    </div>
+                    <div class="text-base opacity-85 mt-1">${item.hint}</div>
+                `;
+                box.appendChild(div);
+            });
+        }
+        function resetDiscoveryCache() {
+            discovered.clear();
+            try { localStorage.removeItem(DISCOVERY_STORAGE_KEY); } catch (e) {}
+            renderDiscoveryList();
+            playLabSound('click');
+        }
+
+        function defaultGas() { return { n2: 78.0, o2: 21.0, co2: 0.04, other: 0.96 }; }
+        function normalizeGas(g) {
+            g.n2 = Math.max(0, g.n2); g.o2 = Math.max(0, g.o2);
+            g.co2 = Math.max(0, g.co2); g.other = Math.max(0, g.other);
+            const sum = g.n2 + g.o2 + g.co2 + g.other;
+            if (sum > 0) {
+                g.n2 = (g.n2 / sum) * 100; g.o2 = (g.o2 / sum) * 100;
+                g.co2 = (g.co2 / sum) * 100; g.other = (g.other / sum) * 100;
+            }
+        }
+
+        const PROP_META = {
+            candle: { name: '蠟燭', ignition: 250, burnTemp: 660, color: '#e11d48', w: 40, h: 102, heatRate: 1.25, coolK: 0.0010 },
+            paper: { name: '紙張', ignition: 233, burnTemp: 540, color: '#f8fafc', w: 96, h: 64, heatRate: 2.0, coolK: 0.0018 },
+            wood: { name: '木材', ignition: 300, burnTemp: 640, color: '#92400e', w: 112, h: 44, heatRate: 0.55, coolK: 0.0006 },
+            charcoal: { name: '木炭', ignition: 370, burnTemp: 760, color: '#334155', w: 86, h: 58, heatRate: 0.42, coolK: 0.00038 },
+            steel_wool: { name: '鋼絲絨球', ignition: 420, burnTemp: 980, color: '#64748b', w: 62, h: 54, heatRate: 0.95, coolK: 0.0014 }
+        };
+
+        function findClearSpawnPos(baseX, baseY, minDist = 110) {
+            const occupied = [
+                ...jars.map(j => ({ x: j.x, y: j.y })),
+                ...props.filter(p => !p.jarId).map(p => ({ x: p.x, y: p.y })),
+                ...lighters.map(l => ({ x: l.x, y: l.y })),
+                ...incenses.map(inc => ({ x: inc.x, y: inc.y }))
+            ];
+            for (let attempt = 0; attempt < 20; attempt++) {
+                const idx = spawnSeq + attempt;
+                const angle = idx * 2.39996;
+                const radius = attempt === 0 && occupied.length === 0 ? 0 : 75 + (idx % 6) * 42;
+                const cx = baseX + Math.cos(angle) * radius;
+                const cy = baseY + Math.sin(angle) * (radius * 0.55);
+                if (occupied.every(o => Math.hypot(o.x - cx, o.y - cy) >= minDist)) {
+                    spawnSeq++;
+                    return { x: cx, y: cy };
+                }
+            }
+            spawnSeq++;
+            return { x: baseX + ((spawnSeq % 5) - 2) * 115, y: baseY + ((spawnSeq % 3) - 1) * 90 };
+        }
+
+        function spawnJar(inverted = false, x = null, y = null) {
+            const center = screenToWorld({ x: container.clientWidth / 2, y: container.clientHeight / 2 });
+            const pos = (x !== null && y !== null) ? { x, y } : findClearSpawnPos(center.x, center.y, 200);
+            const jar = {
+                id: 'jar_' + nextIdNum++,
+                label: `廣口瓶 ${jars.length + 1}`,
+                x: pos.x, y: pos.y, w: 186, h: 238,
+                inverted,
+                lidState: 'closed',
+                gas: defaultGas(),
+                temp: 25.0,
+                pressure: 0,
+                fog: 0,
+                h2o2: 0,
+                water: 0,
+                catalysts: [],
+                hasLimewater: false,
+                limewaterTurbidity: 0,
+                bakingSoda: 0,
+                vinegar: 0
+            };
+            jars.push(jar);
+            selectEntity('jar', jar.id);
+            playLabSound('spawn');
+            return jar;
+        }
+
+        function spawnProp(type, x = null, y = null) {
+            const center = screenToWorld({ x: container.clientWidth / 2, y: container.clientHeight / 2 + 40 });
+            const pos = (x !== null && y !== null) ? { x, y } : findClearSpawnPos(center.x, center.y, 105);
+            const meta = PROP_META[type];
+            const p = {
+                id: 'prop_' + nextIdNum++,
+                type, name: meta.name,
+                x: pos.x, y: pos.y, w: meta.w, h: meta.h,
+                temp: 25.0, ignition: meta.ignition,
+                isBurning: false, fuel: 100, burnSpread: 0,
+                hotspotX: 0, hotspotY: 0, ash: false,
+                liquid: 'none', rust: 0, jarId: null, localOffsetX: 0, localOffsetY: 64
+            };
+            props.push(p);
+            selectEntity('prop', p.id);
+            playLabSound('spawn');
+            return p;
+        }
+
+        function spawnLighter(x = null, y = null) {
+            const center = screenToWorld({ x: container.clientWidth * 0.30, y: container.clientHeight * 0.50 });
+            const pos = (x !== null && y !== null) ? { x, y } : findClearSpawnPos(center.x, center.y, 90);
+            const l = {
+                id: 'lighter_' + nextIdNum++,
+                x: pos.x, y: pos.y,
+                isLit: false, temp: 25.0, pressure: 0, fuel: 100,
+                isBroken: false, explodeCountdown: 0, smokeTimer: 0
+            };
+            lighters.push(l);
+            selectEntity('lighter', l.id);
+            playLabSound('spawn');
+            return l;
+        }
+
+        function spawnIncense(x = null, y = null) {
+            const center = screenToWorld({ x: container.clientWidth * 0.68, y: container.clientHeight * 0.38 });
+            const pos = (x !== null && y !== null) ? { x, y } : findClearSpawnPos(center.x, center.y, 95);
+            const inc = { id: 'incense_' + nextIdNum++, x: pos.x, y: pos.y, state: 'unlit', isWet: false, wetDepth: 0, fuel: 100, isAsh: false };
+            incenses.push(inc);
+            selectEntity('incense', inc.id);
+            playLabSound('spawn');
+            return inc;
+        }
+
+        function getJarLiquidTotal(jar) {
+            return jar.h2o2 + jar.water + jar.vinegar + (jar.hasLimewater ? 35 : 0);
+        }
+
+        function addToSelectedJar(item) {
+            let jar = (selectedEntity && selectedEntity.kind === 'jar') ? jars.find(j => j.id === selectedEntity.id) : null;
+            if (!jar) jar = jars[0];
+            if (!jar) { showToast('需要廣口瓶', '請先新增一個廣口瓶。', 'sky'); return; }
+
+            let soundType = 'drop';
+            if (item === 'h2o2') {
+                jar.h2o2 = Math.min(200, jar.h2o2 + 40);
+                soundType = 'pour';
+                showToast('加入雙氧水 (H₂O₂)', `${jar.label} 目前含雙氧水 ${Math.round(jar.h2o2)} mL。`, jar.inverted ? 'yellow' : 'sky');
+            } else if (['enoki', 'potato', 'carrot', 'mno2'].includes(item)) {
+                if (jar.catalysts.length >= 15) { showToast('已堆滿催化劑', `${jar.label} 底部催化劑已堆滿。`, 'yellow'); return; }
+                jar.catalysts.push(item);
+                soundType = item === 'mno2' ? 'powder' : 'drop';
+                const labelMap = { enoki: '金針菇', potato: '馬鈴薯', carrot: '胡蘿蔔', mno2: '二氧化錳 (MnO₂)' };
+                showToast('加入催化劑', `${jar.label} 已投入 ${labelMap[item]}。`, 'emerald');
+            } else if (item === 'limewater') {
+                jar.hasLimewater = true;
+                soundType = 'pour';
+                showToast('加入澄清石灰水 (Ca(OH)₂)', '可用來檢驗二氧化碳 (CO₂)。', 'sky');
+            } else if (item === 'baking_soda') {
+                jar.bakingSoda = Math.min(100, jar.bakingSoda + 5);
+                soundType = 'powder';
+                showToast('加入小蘇打 (NaHCO₃)', `目前含小蘇打 ${Math.round(jar.bakingSoda)} g。`, 'amber');
+            } else if (item === 'vinegar') {
+                jar.vinegar = Math.min(200, jar.vinegar + 40);
+                soundType = 'pour';
+                showToast('加入白醋 / 乙酸 (CH₃COOH)', `目前含白醋 ${Math.round(jar.vinegar)} mL。`, 'amber');
+            }
+            selectEntity('jar', jar.id);
+            playLabSound(soundType);
+        }
+
+        function addLiquidToWool(liquidType) {
+            const nameZh = liquidType === 'vinegar' ? '食醋 / 乙酸 (CH₃COOH)' : '水 (H₂O)';
+            let wool = null;
+            if (selectedEntity && selectedEntity.kind === 'jar') {
+                wool = props.find(p => p.type === 'steel_wool' && p.jarId === selectedEntity.id);
+            }
+            if (!wool && selectedEntity && selectedEntity.kind === 'prop') {
+                wool = props.find(p => p.id === selectedEntity.id && p.type === 'steel_wool');
+            }
+            if (!wool) { showToast('操作提示', `💡 ${liquidType === 'vinegar' ? '滴醋' : '滴水'}請滴在鋼絲絨球上面！`, 'yellow', 'drip_wool_hint'); return; }
+            wool.liquid = liquidType;
+            playLabSound('drop');
+            showToast(`已滴加${nameZh}`, '請觀察氧化鐵 (Fe₂O₃) 生成與氧氣 (O₂) 消耗。', 'amber');
+            selectEntity('prop', wool.id);
+        }
+
+        function selectEntity(kind, id) {
+            selectedEntity = { kind, id };
+            updateInfoPanel();
+        }
+
+        function updateMihEasterEgg() {
+            const el = document.getElementById('mih-easter-egg');
+            if (!el) return;
+            el.style.opacity = timeSpeed === 30 ? '0.015' : (timeSpeed === 10 ? '0.0075' : '0');
+        }
+
+        function cycleTimeSpeed() {
+            timeSpeedIdx = (timeSpeedIdx + 1) % timeSpeedOptions.length;
+            timeSpeed = timeSpeedOptions[timeSpeedIdx];
+            document.getElementById('time-speed-btn').textContent = `時間 ${timeSpeed}x`;
+            updateMihEasterEgg();
+            playLabSound('click');
+            showToast('時間倍率調整', `目前模擬速度為 ${timeSpeed}x。`, 'sky');
+        }
+
+        function findEnclosingJar(x, y) {
+            for (const jar of jars) {
+                if (Math.abs(x - jar.x) < jar.w / 2 - 4 && Math.abs(y - jar.y) < jar.h / 2 + 4) return jar;
+            }
+            return null;
+        }
+
+        function emitSpillParticle(x, y, color, radius = 5) {
+            particles.push({ kind: 'spill', x: x + (Math.random() - 0.5) * 36, y, vx: (Math.random() - 0.5) * 1.4, vy: 1.5 + Math.random() * 2.2, r: radius, color, life: 1.0 });
+        }
+
+        function toggleDangerModal(show) {
+            const modal = document.getElementById('danger-modal');
+            if (modal) modal.classList.toggle('hidden', !show);
+            playLabSound('click');
+        }
+
+        function scheduleNextChainExplosion() {
+            if (lighters.some(l => !l.isBroken && l.explodeCountdown > 0)) return;
+            while (lighterChainQueue.length > 0) {
+                const nextId = lighterChainQueue.shift();
+                const nextLighter = lighters.find(l => l.id === nextId && !l.isBroken && l.explodeCountdown === 0);
+                if (nextLighter) {
+                    nextLighter.explodeCountdown = 22;
+                    return;
+                }
+            }
+        }
+
+        function triggerLighterExplosion(target) {
+            if (!target || target.isBroken) return;
+            target.isBroken = true; target.isLit = false; target.explodeCountdown = 0; target.smokeTimer = 540;
+            screenShakeFrames = 44; explosionFlashAlpha = 0.6; pendingExplosionAlert = true;
+            if (dangerModalTimer) { clearTimeout(dangerModalTimer); dangerModalTimer = null; }
+            playLabSound('explosion');
+
+            const nearby = lighters
+                .filter(other => !other.isBroken && other.id !== target.id && other.explodeCountdown === 0 && !lighterChainQueue.includes(other.id))
+                .map(other => ({ other, dist: Math.hypot(other.x - target.x, other.y - target.y) }))
+                .filter(item => item.dist < 170)
+                .sort((a, b) => a.dist - b.dist);
+            nearby.forEach(item => lighterChainQueue.push(item.other.id));
+            scheduleNextChainExplosion();
+
+            const cx = target.x, cy = target.y;
+            explosionShockwaves.push({ x: cx, y: cy, r: 8, maxR: 240, speed: 9, color: '#fbbf24', lineWidth: 8, life: 1.0, decay: 0.03 });
+            for (let i = 0; i < 30; i++) {
+                const a = Math.random() * Math.PI * 2, spd = 1 + Math.random() * 5;
+                explosionParticles.push({ kind: 'fire', x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1, r: 12 + Math.random() * 14, grow: 0.3, gravity: -0.02, drag: 0.95, color: i % 2 ? '#fb923c' : '#fef08a', life: 1.0, decay: 0.014 });
+            }
+            for (let i = 0; i < 24; i++) {
+                const a = Math.random() * Math.PI * 2, spd = 4 + Math.random() * 8;
+                explosionParticles.push({ kind: 'spark', x: cx, y: cy, prevX: cx, prevY: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 3, r: 2.5, gravity: 0.22, drag: 0.97, color: '#fde047', life: 1.0, decay: 0.012 });
+            }
+        }
+
+        function getActualHostJar(kind, obj) {
+            if (obj.jarId) return jars.find(j => j.id === obj.jarId) || null;
+            const j = getEntityCompletelyInJar(kind, obj);
+            return (j && j.lidState !== 'closed') ? j : null;
+        }
+
+        function canHeatAcrossJars(srcKind, srcObj, dstJar) {
+            const srcJar = getActualHostJar(srcKind, srcObj);
+            if (dstJar && dstJar.lidState === 'closed' && srcJar !== dstJar) return false;
+            if (srcJar && srcJar.lidState === 'closed' && srcJar !== dstJar) return false;
+            return true;
+        }
+
+        function canSupportCombustion(o2, co2, baseMinO2 = 15.0) {
+            // CO2 具較高熱容與稀釋效應，會提高所需最低氧氣濃度；但在高氧下仍可持續燃燒
+            return o2 >= (baseMinO2 + co2 * 0.16) && co2 < 75.0;
+        }
+
+        function getCandleFlamePos(c) {
+            const meltH = Math.max(18, (c.h - 22) * (c.fuel / 100));
+            return { x: c.x, y: c.y + c.h / 2 - meltH - 12 };
+        }
+
+        function getPropFlamePos(c) {
+            if (c.type === 'candle') return getCandleFlamePos(c);
+            if (c.type === 'steel_wool') return { x: c.x, y: c.y };
+            return { x: c.x + (c.hotspotX || 0), y: c.y + (c.hotspotY || 0) };
+        }
+
+        function isPropBurnZoneTouchingTarget(c, targetProp) {
+            const flamePos = getPropFlamePos(c);
+            if (Math.abs(flamePos.x - targetProp.x) <= (targetProp.w / 2 + 22) && Math.abs(flamePos.y - targetProp.y) <= (targetProp.h / 2 + 22)) {
+                return true;
+            }
+            if (c.burnSpread > 0.01) {
+                const propsOverlap = Math.abs(c.x - targetProp.x) <= ((c.w + targetProp.w) / 2 + 16) && Math.abs(c.y - targetProp.y) <= ((c.h + targetProp.h) / 2 + 16);
+                if (propsOverlap) {
+                    const cx = c.x + (c.hotspotX || 0), cy = c.y + (c.hotspotY || 0);
+                    const spreadR = c.burnSpread * Math.hypot(c.w, c.h);
+                    const closestX = Math.max(targetProp.x - targetProp.w / 2 - 14, Math.min(cx, targetProp.x + targetProp.w / 2 + 14));
+                    const closestY = Math.max(targetProp.y - targetProp.h / 2 - 14, Math.min(cy, targetProp.y + targetProp.h / 2 + 14));
+                    if (Math.hypot(cx - closestX, cy - closestY) <= spreadR * 0.9) return true;
+                }
+            }
+            return false;
+        }
+
+        function isPropBurnZoneTouchingPoint(c, px, py, margin = 42) {
+            const flamePos = getPropFlamePos(c);
+            if (Math.hypot(flamePos.x - px, flamePos.y - py) < margin) return true;
+            if (c.burnSpread > 0.01) {
+                const inBox = Math.abs(px - c.x) <= (c.w / 2 + 18) && Math.abs(py - c.y) <= (c.h / 2 + 18);
+                if (inBox) {
+                    const cx = c.x + (c.hotspotX || 0), cy = c.y + (c.hotspotY || 0);
+                    const spreadR = c.burnSpread * Math.hypot(c.w, c.h);
+                    if (Math.hypot(px - cx, py - cy) <= spreadR * 0.9) return true;
+                }
+            }
+            return false;
+        }
+
+        function getIncenseTipPos(inc) {
+            const bodyLen = inc.isAsh ? 0 : Math.max(4, 106 * (inc.fuel / 100));
+            const tipLocalY = -42 + bodyLen;
+            const ux = -48 / 148, uy = 140 / 148;
+            return {
+                x: inc.x + ux * (tipLocalY + 4),
+                y: inc.y + uy * (tipLocalY + 4),
+                localY: tipLocalY,
+                bodyLen
+            };
+        }
+
+        function updateSimulation() {
+            tickCount++;
+            const dt = 1 / 60;
+            const effDt = dt * timeSpeed;
+            if (screenShakeFrames > 0) screenShakeFrames--;
+            if (explosionFlashAlpha > 0) explosionFlashAlpha = Math.max(0, explosionFlashAlpha - 0.045);
+
+            // 時間加速滴答聲 (10x 慢速滴答 / 30x 快速滴答)
+            if (timeSpeed === 10 && tickCount % 18 === 0) playLabSound('tick');
+            else if (timeSpeed === 30 && tickCount % 6 === 0) playLabSound('tick_fast');
+
+            // 1. 打火機互相加熱（含燃燒中蠟燭）、破裂冒煙與瓶內氣體影響
+            lighters.forEach(l => {
+                if (l.jarId) {
+                    const host = jars.find(j => j.id === l.jarId);
+                    if (host) { l.x = host.x + (l.localOffsetX || 0); l.y = host.y + (l.localOffsetY || 0); } else { l.jarId = null; }
+                }
+                if (l.explodeCountdown > 0 && !l.isBroken) {
+                    l.explodeCountdown--;
+                    if (l.explodeCountdown === 0) triggerLighterExplosion(l);
+                }
+                if (l.isBroken) {
+                    if (l.smokeTimer > 0) l.smokeTimer--;
+                    const smokeProb = l.smokeTimer > 0 ? 0.38 : 0.07;
+                    if (Math.random() < smokeProb) {
+                        particles.push({
+                            kind: 'smoke',
+                            x: l.x + (Math.random() - 0.5) * 14,
+                            y: l.y - 12,
+                            vx: (Math.random() - 0.5) * 0.45,
+                            vy: -0.9 - Math.random() * 0.7,
+                            r: (l.smokeTimer > 0 ? 6 : 4.5) + Math.random() * 4,
+                            life: 1.0
+                        });
+                    }
+                }
+                if (l.isLit && !l.isBroken) {
+                    if (!infiniteFuelMode) l.fuel = Math.max(0, l.fuel - 0.012 * timeSpeed);
+                    if (l.fuel <= 0) {
+                        l.isLit = false;
+                        playLabSound('extinguish');
+                        showToast('丁烷耗盡', '打火機燃料已用完，無法再點火。', 'amber');
+                    } else {
+                        const jar = getActualHostJar('lighter', l);
+                        if (jar) {
+                            const o2F = jar.gas.o2 > 21 ? (1 + (jar.gas.o2 - 21) * 0.04) : Math.max(0.5, jar.gas.o2 / 21);
+                            const baseUse = jar.lidState === 'closed' ? 0.009 : (jar.lidState === 'half' ? 0.006 : 0.003);
+                            const o2Use = baseUse * o2F * timeSpeed;
+                            jar.gas.o2 -= o2Use; jar.gas.co2 += o2Use * 0.78; jar.gas.other += o2Use * 0.05;
+                            jar.temp = Math.min(95, jar.temp + 0.015 * o2F * timeSpeed);
+                            jar.fog = Math.min(1.0, jar.fog + 0.0018 * o2F * timeSpeed);
+                            normalizeGas(jar.gas);
+                            if (!canSupportCombustion(jar.gas.o2, jar.gas.co2, 15.0)) {
+                                l.isLit = false;
+                                playLabSound('extinguish');
+                                showToast('打火機熄滅', jar.gas.co2 >= 15.0 ? '二氧化碳過高或氧氣不足，打火機熄滅！' : '氧氣不足，打火機熄滅！', 'rose');
+                            }
+                        }
+                    }
+                }
+            });
+            lighters.forEach(target => {
+                if (target.isBroken || target.explodeCountdown > 0) return;
+                const targetJar = getActualHostJar('lighter', target);
+                const heaterLighter = lighters.find(h => h.id !== target.id && h.isLit && !h.isBroken && Math.hypot(h.x - target.x, (h.y - 34) - target.y) < 58 && canHeatAcrossJars('lighter', h, targetJar));
+                const heaterProp = !heaterLighter && props.find(c => c.isBurning && isPropBurnZoneTouchingPoint(c, target.x, target.y, 58) && canHeatAcrossJars('prop', c, targetJar));
+                const heater = heaterLighter || heaterProp;
+                if (heater) {
+                    target.temp = Math.min(200, target.temp + 0.38 * timeSpeed);
+                    if (target.temp > 55) target.pressure = Math.min(100, target.pressure + (target.temp - 55) * 0.014 * timeSpeed);
+                    if (target.pressure >= 100) {
+                        triggerLighterExplosion(target);
+                        showToast('危險警告', '打火機內部壓力過高，引發爆裂！', 'rose');
+                    }
+                } else if (target.isLit) {
+                    // 持續點燃會緩慢自熱
+                    target.temp = Math.min(85, target.temp + 0.035 * timeSpeed);
+                    if (target.temp > 60) target.pressure = Math.min(100, target.pressure + 0.004 * timeSpeed);
+                } else {
+                    if (target.temp > 25) target.temp = Math.max(25, target.temp - 0.16 * timeSpeed);
+                    if (target.pressure > 0 && target.temp < 70) target.pressure = Math.max(0, target.pressure - 0.18 * timeSpeed);
+                }
+            });
+            if (pendingExplosionAlert && lighterChainQueue.length === 0 && !lighters.some(l => !l.isBroken && l.explodeCountdown > 0) && !dangerModalTimer) {
+                dangerModalTimer = setTimeout(() => { pendingExplosionAlert = false; dangerModalTimer = null; toggleDangerModal(true); }, 700);
+            }
+
+            // 2. 廣口瓶化學反應、氣壓、滲漏與氣體擴散
+            jars.forEach(jar => {
+                // 倒放滲漏（密封時不漏水，僅半開與不加蓋時滲漏）
+                if (jar.inverted && jar.lidState !== 'closed') {
+                    const mouthY = jar.y + jar.h / 2 - 4;
+                    const leakRate = (jar.lidState === 'half' ? 0.35 : 1.25) * timeSpeed;
+                    const pMod = jar.lidState === 'half' ? 5 : 2;
+                    if (jar.h2o2 > 0) {
+                        jar.h2o2 = Math.max(0, jar.h2o2 - leakRate);
+                        if (tickCount % pMod === 0) emitSpillParticle(jar.x, mouthY, 'rgba(186,230,253,0.85)', 4.5);
+                    }
+                    if (jar.water > 0) {
+                        jar.water = Math.max(0, jar.water - leakRate);
+                        if (tickCount % pMod === 0) emitSpillParticle(jar.x, mouthY, 'rgba(125,211,252,0.85)', 4.5);
+                    }
+                    if (jar.vinegar > 0) {
+                        jar.vinegar = Math.max(0, jar.vinegar - leakRate);
+                        if (tickCount % pMod === 0) emitSpillParticle(jar.x, mouthY, 'rgba(253,224,71,0.85)', 4.5);
+                    }
+                    if (jar.bakingSoda > 0) {
+                        jar.bakingSoda = Math.max(0, jar.bakingSoda - leakRate * 0.5);
+                        if (tickCount % (pMod + 2) === 0) emitSpillParticle(jar.x, mouthY, 'rgba(248,250,252,0.9)', 4);
+                    }
+                    if (jar.catalysts.length > 0) {
+                        const catMod = jar.lidState === 'open'
+                            ? Math.max(2, Math.round(14 / timeSpeed))
+                            : Math.max(4, Math.round(42 / timeSpeed));
+                        if (tickCount % catMod === 0) {
+                            const cat = jar.catalysts.pop();
+                            emitSpillParticle(jar.x, mouthY, cat === 'mno2' ? '#0f172a' : (cat === 'carrot' ? '#ea580c' : '#eab308'), 6);
+                            unlock('spill_out');
+                        }
+                    }
+                    if (jar.lidState === 'open') {
+                        if (jar.hasLimewater) { jar.hasLimewater = false; for (let i = 0; i < 6; i++) emitSpillParticle(jar.x, mouthY, 'rgba(241,245,249,0.9)', 5); }
+                        for (let i = props.length - 1; i >= 0; i--) {
+                            if (props[i].jarId === jar.id) {
+                                emitSpillParticle(props[i].x, mouthY, '#64748b', 7);
+                                props.splice(i, 1);
+                                unlock('spill_out');
+                            }
+                        }
+                    }
+                }
+
+                // 2H2O2 -> 2H2O + O2↑（放熱反應 + 密封氣壓累積）
+                if (jar.h2o2 > 0) {
+                    const catCount = jar.catalysts.length;
+                    let mno2Count = 0, bioRate = 0;
+                    jar.catalysts.forEach(c => {
+                        if (c === 'mno2') mno2Count++;
+                        else if (c === 'potato') bioRate += 0.045;
+                        else if (c === 'enoki') bioRate += 0.040;
+                        else if (c === 'carrot') bioRate += 0.025;
+                    });
+                    const rate = catCount === 0
+                        ? 0.006
+                        : Math.min(0.45, mno2Count * 0.18 + Math.min(0.14, bioRate));
+                    const actualConsume = Math.min(jar.h2o2, rate * effDt * 4.5);
+                    jar.h2o2 = Math.max(0, jar.h2o2 - actualConsume);
+                    jar.water += actualConsume;
+                    if (catCount > 0 && actualConsume > 0) {
+                        jar.temp = Math.min(72, jar.temp + actualConsume * 0.45);
+                    }
+                    if (jar.lidState === 'closed') {
+                        jar.pressure = Math.min(100, jar.pressure + actualConsume * 1.15);
+                    }
+                    if (jar.gas.o2 < 95.0) {
+                        const capFactor = jar.lidState === 'closed' ? 1.25 : (jar.lidState === 'half' ? 0.85 : 0.35);
+                        jar.gas.o2 += actualConsume * 1.1 * capFactor;
+                        normalizeGas(jar.gas);
+                    }
+                    if (jar.gas.o2 > 28 && catCount > 0) unlock('o2_make');
+                    const bProb = catCount === 0 ? 0.06 : (mno2Count > 0 ? 0.85 : 0.45);
+                    if (Math.random() < bProb) {
+                        particles.push({ kind: 'bubble', x: jar.x + (Math.random() - 0.5) * 80, y: jar.y + jar.h / 2 - 22, vy: -1.4 - Math.random() * 1.2, r: 2.5 + Math.random() * 3, life: 1.0 });
+                        if (catCount > 0) playLabSound('fizz', 260);
+                    }
+                }
+
+                // 小蘇打 + 白醋 -> 醋酸鈉 + 水 + CO2↑（約 1 g : 14 mL 化學計量 + 密封氣壓累積）
+                if (jar.bakingSoda > 0 && jar.vinegar > 0) {
+                    const stepSoda = Math.min(jar.bakingSoda, jar.vinegar / 14, 0.045 * timeSpeed);
+                    const stepVinegar = stepSoda * 14;
+                    jar.bakingSoda = Math.max(0, jar.bakingSoda - stepSoda);
+                    jar.vinegar = Math.max(0, jar.vinegar - stepVinegar);
+                    jar.water += stepVinegar * 0.95;
+                    const co2Gen = stepSoda * 12;
+                    jar.gas.co2 += co2Gen * (jar.lidState === 'closed' ? 1.3 : 0.65);
+                    if (jar.lidState === 'closed') {
+                        jar.pressure = Math.min(100, jar.pressure + co2Gen * 0.85);
+                    }
+                    normalizeGas(jar.gas);
+                    if (Math.random() < 0.72) {
+                        particles.push({ kind: 'bubble', x: jar.x + (Math.random() - 0.5) * 80, y: jar.y + jar.h / 2 - 22, vy: -1.6 - Math.random() * 1.1, r: 3 + Math.random() * 2.5, life: 1.0 });
+                        playLabSound('fizz', 240);
+                    }
+                }
+
+                // 密封瓶氣壓 >= 85% 時透明板震動並發出乒乒乓乓聲；>= 100% 自動頂開瓶蓋
+                if (jar.lidState === 'closed' && jar.pressure >= 85 && jar.pressure < 100) {
+                    const rattleInterval = Math.max(95, 220 - (jar.pressure - 85) * 8);
+                    playLabSound('lid_rattle', rattleInterval);
+                }
+                if (jar.lidState === 'closed' && jar.pressure >= 100) {
+                    const lidY = jar.y + (jar.inverted ? (jar.h / 2 + 7) : (-jar.h / 2 - 7));
+                    const dir = (Math.random() < 0.5 ? -1 : 1);
+                    particles.push({
+                        kind: 'flying_lid',
+                        x: jar.x,
+                        y: lidY,
+                        vx: dir * (2.2 + Math.random() * 2.4),
+                        vy: jar.inverted ? (7.5 + Math.random() * 2.5) : (-13.5 - Math.random() * 3.0),
+                        angle: 0,
+                        vAngle: dir * (0.16 + Math.random() * 0.14),
+                        w: jar.w + 12,
+                        h: 10,
+                        life: 1.0
+                    });
+                    for (let k = 0; k < 6; k++) {
+                        particles.push({
+                            kind: 'smoke',
+                            x: jar.x + (Math.random() - 0.5) * 44,
+                            y: lidY,
+                            vx: (Math.random() - 0.5) * 2.4,
+                            vy: jar.inverted ? (1.2 + Math.random() * 1.4) : (-2.2 - Math.random() * 1.8),
+                            r: 6 + Math.random() * 5,
+                            life: 0.9
+                        });
+                    }
+                    jar.lidState = 'open';
+                    jar.pressure = 0;
+                    playLabSound('cork_pop');
+                    unlock('pressure_pop');
+                    showToast('氣壓過高！', `${jar.label} 內部產氣壓力過大，將瓶蓋頂開了！`, 'amber');
+                } else if (jar.lidState !== 'closed' && jar.pressure > 0) {
+                    jar.pressure = Math.max(0, jar.pressure - 8 * timeSpeed);
+                }
+
+                // 澄清石灰水檢驗 CO2（Ca(OH)2 + CO2 -> CaCO3↓ + H2O）
+                if (jar.hasLimewater && jar.gas.co2 > 0.5) {
+                    jar.limewaterTurbidity = Math.min(1.0, jar.limewaterTurbidity + 0.015 * Math.min(6, jar.gas.co2) * timeSpeed);
+                    jar.gas.co2 = Math.max(0, jar.gas.co2 - Math.min(jar.gas.co2 * 0.05, 0.02 * timeSpeed));
+                    normalizeGas(jar.gas);
+                }
+
+                // 氣體擴散（含熱對流加速；CO2 正放較慢、倒放較快）
+                if (jar.lidState === 'open' || jar.lidState === 'half') {
+                    const convScale = jar.lidState === 'open' ? 0.04 : 0.015;
+                    const thermalMult = !jar.inverted && jar.temp > 28 ? (1 + (jar.temp - 25) * convScale) : (jar.inverted && jar.temp > 35 ? 0.65 : 1);
+                    const baseK = Math.min(0.45, (jar.lidState === 'open' ? 0.006 : 0.0006) * thermalMult * timeSpeed);
+                    const co2K = Math.min(0.5, baseK * (jar.inverted ? 6.5 : 0.18));
+                    jar.gas.n2 += (78.0 - jar.gas.n2) * baseK;
+                    jar.gas.o2 += (21.0 - jar.gas.o2) * baseK;
+                    jar.gas.co2 += (0.04 - jar.gas.co2) * co2K;
+                    jar.gas.other += (0.96 - jar.gas.other) * baseK;
+                    normalizeGas(jar.gas);
+                    if (jar.lidState === 'open' && jar.fog > 0) jar.fog = Math.max(0, jar.fog - 0.002 * timeSpeed);
+                }
+                if (jar.temp > 25.0) jar.temp = Math.max(25.0, jar.temp - 0.03 * timeSpeed);
+            });
+
+            // 3. 可燃物與鋼絲絨球
+            props.forEach(p => {
+                if (p.jarId) {
+                    const host = jars.find(j => j.id === p.jarId);
+                    if (host) { p.x = host.x + (p.localOffsetX || 0); p.y = host.y + (p.localOffsetY || 0); } else { p.jarId = null; }
+                }
+                const jar = getActualHostJar('prop', p);
+                const isSealedOrHalf = jar && (jar.inverted || jar.lidState === 'closed' || jar.lidState === 'half');
+
+                // 鋼絲絨球實際接觸到廣口瓶內液面時才沾濕
+                if (p.type === 'steel_wool' && jar && !jar.inverted) {
+                    const totalLiq = getJarLiquidTotal(jar);
+                    if (totalLiq > 0) {
+                        const lh = Math.min(jar.h - 24, (totalLiq / 200) * (jar.h - 24));
+                        const waterTopY = jar.y + jar.h / 2 - lh - 4;
+                        if ((p.y + p.h / 2 - 6) >= waterTopY) {
+                            if (jar.vinegar > 0) p.liquid = 'vinegar';
+                            else if (jar.water > 0 || jar.h2o2 > 0) p.liquid = 'water';
+                        }
+                    }
+                }
+
+                const canBurnProp = (p.type !== 'steel_wool' || p.liquid === 'none') && !p.ash;
+                let isBeingHeated = false;
+                if (canBurnProp) {
+                    const hLighter = lighters.find(l => l.isLit && !l.isBroken && Math.hypot(l.x - p.x, (l.y - 34) - p.y) < 76);
+                    const hProp = !hLighter && props.find(c => c.id !== p.id && c.isBurning && isPropBurnZoneTouchingTarget(c, p));
+                    const heaterObj = hLighter || hProp;
+                    const heaterKind = hLighter ? 'lighter' : 'prop';
+                    const heaterPos = hLighter ? { x: hLighter.x, y: hLighter.y - 34 } : (hProp ? getPropFlamePos(hProp) : null);
+                    const canHeat = heaterObj ? canHeatAcrossJars(heaterKind, heaterObj, jar) : false;
+                    if (heaterPos && !p.isBurning) {
+                        if (!canHeat) {
+                            // 密封廣口瓶會阻隔瓶外火源，無法加熱或點燃瓶內物質
+                            showToast('瓶口已密封', '密封廣口瓶阻隔火源，無法點燃瓶內物品。', 'sky', 'sealed_heat_' + p.id);
+                        } else {
+                            isBeingHeated = true;
+                            const hr = PROP_META[p.type].heatRate || 0.45;
+                            p.temp = Math.min(p.ignition + 25, p.temp + hr * timeSpeed);
+                            if (p.temp >= p.ignition) {
+                                const o2 = jar ? jar.gas.o2 : 21.0;
+                                const co2 = jar ? jar.gas.co2 : 0.04;
+                                const reqO2 = 15.0;
+                                if (canSupportCombustion(o2, co2, reqO2)) {
+                                    p.isBurning = true;
+                                    p.hotspotX = Math.max(-p.w / 2 + 12, Math.min(p.w / 2 - 12, heaterPos.x - p.x));
+                                    p.hotspotY = Math.max(-p.h / 2 + 12, Math.min(p.h / 2 - 12, heaterPos.y - p.y));
+                                    playLabSound('ignite');
+                                    if (p.type === 'paper') unlock('ignite_paper');
+                                    showToast('燃燒三要素達成！', `${p.name}達到燃點 (${p.ignition}°C)，且氧氣充足。`, 'amber');
+                                } else {
+                                    const msg = co2 >= 15.0
+                                        ? `二氧化碳過高 (${co2.toFixed(1)}%) 且氧氣不足以維持燃燒！`
+                                        : `氧氣不足 (${o2.toFixed(1)}%)，缺乏助燃物！`;
+                                    showToast('無法點燃', msg, 'rose');
+                                }
+                            }
+                        }
+                    }
+
+                    // 缺氧/高 CO2 熄滅後，具餘燼物質（紙、木、木炭、鋼絲絨）若氧氣恢復充足且溫度仍達燃點，自動復燃；蠟燭無餘燼不會無火自燃
+                    if (!p.isBurning && p.extinguishedByGas) {
+                        if (p.type === 'candle' || p.temp < p.ignition) {
+                            p.extinguishedByGas = false;
+                        } else {
+                            const o2Now = jar ? jar.gas.o2 : 21.0;
+                            const co2Now = jar ? jar.gas.co2 : 0.04;
+                            const reqO2 = 16.0;
+                            if (canSupportCombustion(o2Now, co2Now, reqO2)) {
+                                p.isBurning = true;
+                                p.extinguishedByGas = false;
+                                playLabSound('relight');
+                                unlock('prop_relight');
+                                showToast('餘溫復燃！', `氧氣恢復充足且${p.name}仍達燃點 (${Math.round(p.temp)}°C)，重新燃燒！`, 'emerald');
+                            }
+                        }
+                    }
+                }
+
+                // 冷卻（含燃盡灰燼與沾濕鋼絲絨球，依牛頓冷卻定律降溫）
+                if (!p.isBurning && !isBeingHeated && p.temp > 25.0) {
+                    const coolK = PROP_META[p.type].coolK || 0.001;
+                    const dT = ((p.temp - 25.0) * coolK + 0.015) * timeSpeed;
+                    p.temp = Math.max(25.0, p.temp - dT);
+                }
+
+                if (p.isBurning) {
+                    // 檢查是否浸入未密封廣口瓶液體中
+                    if (jar && !jar.inverted && (jar.lidState !== 'closed' || p.jarId === jar.id)) {
+                        const totalLiq = getJarLiquidTotal(jar);
+                        if (totalLiq > 0) {
+                            const lh = Math.min(jar.h - 24, (totalLiq / 200) * (jar.h - 24));
+                            const waterTopY = jar.y + jar.h / 2 - lh - 4;
+                            if ((p.y + p.h / 2 - 8) >= waterTopY) {
+                                p.isBurning = false;
+                                p.extinguishedByGas = false;
+                                playLabSound('extinguish');
+                                showToast('遇水熄滅', `${p.name}接觸瓶內液體而熄滅。`, 'sky');
+                                return;
+                            }
+                        }
+                    }
+
+                    const o2 = jar ? jar.gas.o2 : 21.0;
+                    const co2 = jar ? jar.gas.co2 : 0.04;
+                    const o2Factor = o2 > 21 ? (1 + (o2 - 21) * 0.045) : Math.max(0.15, (o2 - 13.5) / 7.5);
+                    const o2TempMult = o2 >= 21 ? (1 + (o2 - 21) * 0.008) : Math.max(0.84, 1 - (21 - o2) * 0.018);
+                    const fuelFactor = p.fuel < 15 ? (0.85 + 0.15 * (p.fuel / 15)) : 1.0;
+                    const idNum = parseInt(String(p.id).replace(/\D/g, ''), 10) || 1;
+                    const amp = p.type === 'charcoal' ? 18 : 28;
+                    const jitter = (Math.sin(tickCount * 0.07 + idNum * 1.7) * 0.6 + Math.sin(tickCount * 0.19 + idNum * 3.1) * 0.4) * amp;
+                    const targetTemp = Math.min(1200, Math.max(p.ignition + 20, PROP_META[p.type].burnTemp * o2TempMult * fuelFactor + jitter));
+                    if (p.temp < targetTemp) {
+                        p.temp = Math.min(targetTemp, p.temp + Math.max(0.6, (targetTemp - p.temp) * 0.04) * o2Factor * timeSpeed);
+                    } else {
+                        p.temp = Math.max(targetTemp, p.temp - Math.max(0.25, (p.temp - targetTemp) * 0.04) * timeSpeed);
+                    }
+
+                    // 持續重疊的燃燒音效
+                    if (o2 > 26) playLabSound('burn_o2', 170);
+                    else playLabSound('burn_normal', 220);
+
+                    if (p.type === 'candle') {
+                        if (!infiniteFuelMode) p.fuel = Math.max(0, p.fuel - 0.022 * o2Factor * timeSpeed);
+                        if (p.fuel <= 0) {
+                            p.isBurning = false; p.ash = true; p.extinguishedByGas = false;
+                            playLabSound('extinguish');
+                            showToast('蠟燭已燒完', '可燃物（蠟）已耗盡，無法再點燃。', 'amber');
+                        }
+                    } else if (p.type === 'steel_wool') {
+                        const isHighO2 = o2 > 26;
+                        p.fuel = Math.max(0, p.fuel - (isHighO2 ? 0.065 : 0.032) * o2Factor * timeSpeed);
+                        p.rust = Math.min(100, p.rust + (isHighO2 ? 0.075 : 0.035) * o2Factor * timeSpeed);
+                        if (isHighO2) {
+                            const sparkCount = 2 + Math.min(5, Math.floor((o2 - 22) / 10));
+                            const cols = ['#ffffff', '#fef08a', '#fb923c', '#fde047'];
+                            for (let s = 0; s < sparkCount; s++) {
+                                const ang = Math.random() * Math.PI * 2;
+                                const spd = 2.6 + Math.random() * 4.6;
+                                particles.push({
+                                    kind: 'spark',
+                                    x: p.x + (Math.random() - 0.5) * 26,
+                                    y: p.y + (Math.random() - 0.5) * 22,
+                                    vx: Math.cos(ang) * spd,
+                                    vy: Math.sin(ang) * spd - 0.8,
+                                    r: 2.0 + Math.random() * 1.8,
+                                    color: cols[Math.floor(Math.random() * cols.length)],
+                                    life: 0.7 + Math.random() * 0.35
+                                });
+                            }
+                        } else if (Math.random() < 0.7) {
+                            particles.push({ kind: 'spark', x: p.x + (Math.random() - 0.5) * 32, y: p.y + (Math.random() - 0.5) * 24, vx: (Math.random() - 0.5) * 3.8, vy: -1.5 - Math.random() * 2.5, r: 2.4, life: 0.75 });
+                        }
+                        if (p.fuel <= 0) {
+                            p.isBurning = false; p.ash = true; p.extinguishedByGas = false;
+                            playLabSound('extinguish');
+                            showToast('鋼絲絨燃燒完畢', '鐵絲已完全氧化為四氧化三鐵。', 'amber');
+                        }
+                    } else {
+                        const burnRate = (p.type === 'paper' ? 0.22 : (p.type === 'wood' ? 0.028 : 0.012)) * o2Factor * timeSpeed;
+                        p.fuel = Math.max(0, p.fuel - burnRate);
+                        p.burnSpread = Math.min(1, (100 - p.fuel) / 100);
+                        if (!p.edgeFlames) p.edgeFlames = [];
+                        for (let fi = p.edgeFlames.length - 1; fi >= 0; fi--) {
+                            p.edgeFlames[fi].age += 1;
+                            if (p.edgeFlames[fi].age >= p.edgeFlames[fi].life) p.edgeFlames.splice(fi, 1);
+                        }
+                        if (p.burnSpread > 0.03) {
+                            const maxFlames = 2 + Math.floor(p.burnSpread * 5);
+                            if (p.edgeFlames.length < maxFlames && Math.random() < 0.22) {
+                                const spreadR = p.burnSpread * Math.hypot(p.w, p.h);
+                                for (let attempt = 0; attempt < 6; attempt++) {
+                                    const ang = Math.random() * Math.PI * 2;
+                                    const rOff = (Math.random() - 0.5) * 6;
+                                    const r = Math.max(6, spreadR * 0.86 + rOff);
+                                    const fx = p.hotspotX + Math.cos(ang) * r;
+                                    const fy = p.hotspotY + Math.sin(ang) * r;
+                                    if (Math.abs(fx) <= p.w / 2 - 4 && Math.abs(fy) <= p.h / 2 - 4) {
+                                        p.edgeFlames.push({
+                                            ang,
+                                            rOffset: rOff,
+                                            age: 0,
+                                            life: 28 + Math.floor(Math.random() * 68),
+                                            maxScale: 0.36 + Math.random() * 0.62,
+                                            phase: Math.random() * 12
+                                        });
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (p.burnSpread < 0.47 && Math.random() < 0.24) {
+                            particles.push({ kind: 'smoke', x: p.x + p.hotspotX + (Math.random() - 0.5) * 14, y: p.y + p.hotspotY - 8, vy: -0.8 - Math.random() * 0.5, r: 5 + Math.random() * 4, life: 1.0 });
+                        }
+                        if (p.edgeFlames && p.edgeFlames.length > 0) {
+                            const spreadR = p.burnSpread * Math.hypot(p.w, p.h);
+                            p.edgeFlames.forEach(f => {
+                                if (Math.random() < 0.12) {
+                                    const r = Math.max(6, spreadR * 0.86 + f.rOffset);
+                                    const fx = p.x + p.hotspotX + Math.cos(f.ang) * r;
+                                    const fy = p.y + p.hotspotY + Math.sin(f.ang) * r;
+                                    particles.push({ kind: 'smoke', x: fx + (Math.random() - 0.5) * 8, y: fy - 8, vy: -0.85 - Math.random() * 0.5, r: 4 + Math.random() * 3.5, life: 0.95 });
+                                }
+                            });
+                        }
+                        if (p.fuel <= 0) {
+                            p.isBurning = false; p.ash = true; p.extinguishedByGas = false; p.edgeFlames = []; unlock('turn_ash');
+                            playLabSound('extinguish');
+                            showToast('可燃物耗盡', `${p.name}已燒成灰燼。`, 'amber');
+                        }
+                    }
+
+                    if (o2 > 26 && Math.random() < Math.min(0.45, (o2 - 24) * 0.015)) {
+                        let sx = p.type === 'candle' ? p.x : (p.x + p.hotspotX);
+                        let sy = p.type === 'candle' ? (p.y - p.h / 2) : (p.y + p.hotspotY - 12);
+                        if (p.edgeFlames && p.edgeFlames.length > 0 && (p.burnSpread >= 0.45 || Math.random() < 0.65)) {
+                            const rf = p.edgeFlames[Math.floor(Math.random() * p.edgeFlames.length)];
+                            const r = Math.max(6, p.burnSpread * Math.hypot(p.w, p.h) * 0.86 + rf.rOffset);
+                            sx = p.x + p.hotspotX + Math.cos(rf.ang) * r;
+                            sy = p.y + p.hotspotY + Math.sin(rf.ang) * r - 8;
+                        }
+                        particles.push({ kind: 'spark', x: sx + (Math.random() - 0.5) * 10, y: sy, vx: (Math.random() - 0.5) * 2.2, vy: -1.6 - Math.random() * 1.6, r: 2.2, life: 0.85 });
+                    }
+
+                    if (jar) {
+                        if (isSealedOrHalf || jar.lidState === 'open') {
+                            const baseUse = jar.lidState === 'closed' ? 0.011 : (jar.lidState === 'half' ? 0.008 : 0.003);
+                            const o2Use = baseUse * o2Factor * timeSpeed;
+                            jar.gas.o2 -= o2Use;
+                            if (p.type !== 'steel_wool') { jar.gas.co2 += o2Use * 0.72; jar.gas.other += o2Use * 0.08; }
+                            jar.temp = Math.min(95, jar.temp + 0.025 * o2Factor * timeSpeed);
+                            if (p.type !== 'steel_wool') jar.fog = Math.min(1.0, jar.fog + 0.0025 * o2Factor * timeSpeed);
+                            normalizeGas(jar.gas);
+                        }
+                        const minO2 = 15.0;
+                        if (!canSupportCombustion(jar.gas.o2, jar.gas.co2, minO2)) {
+                            p.isBurning = false;
+                            if (p.type === 'candle') {
+                                p.temp = Math.min(p.temp, 230);
+                                p.extinguishedByGas = false;
+                                if (jar.gas.o2 < 17.5) unlock('candle_out');
+                            } else {
+                                p.extinguishedByGas = true;
+                            }
+                            playLabSound('extinguish');
+                            const reason = jar.gas.co2 >= 15.0
+                                ? `二氧化碳 (CO₂) 達 ${jar.gas.co2.toFixed(1)}% 且氧氣不足以維持燃燒，${p.name}已熄滅！`
+                                : `氧氣 (O₂) 不足，${p.name}已熄滅！`;
+                            showToast('缺乏助燃物', reason, 'rose');
+                        }
+                    }
+                }
+
+                // 鋼絲絨生鏽（速率隨 O2 濃度縮放，耗氧量約 20%）
+                if (p.type === 'steel_wool' && p.rust < 100) {
+                    const o2Avail = jar ? jar.gas.o2 : 21.0;
+                    if (o2Avail > 1.0) {
+                        const baseRate = p.liquid === 'vinegar' ? 0.028 : (p.liquid === 'water' ? 0.011 : 0.0004);
+                        const o2RateMult = Math.min(4.0, Math.max(0.1, o2Avail / 21.0));
+                        const dRust = baseRate * o2RateMult * effDt * 3.5;
+                        p.rust = Math.min(100, p.rust + dRust);
+                        if (jar && isSealedOrHalf) {
+                            jar.gas.o2 = Math.max(0.5, jar.gas.o2 - dRust * 0.20);
+                            jar.temp = Math.min(35, jar.temp + dRust * 0.03);
+                            normalizeGas(jar.gas);
+                        }
+                        if (p.liquid === 'vinegar' && p.rust > 20) unlock('rust_vinegar');
+                    }
+                }
+            });
+
+            // 4. 線香互動（未點燃需打火機或蠟燭點燃、完全加蓋不會沾濕、高氧復燃與耗氧）
+            incenses.forEach(inc => {
+                if (inc.jarId) {
+                    const host = jars.find(j => j.id === inc.jarId);
+                    if (host) { inc.x = host.x + (inc.localOffsetX || 0); inc.y = host.y + (inc.localOffsetY || 0); } else { inc.jarId = null; }
+                }
+                const tipPos = getIncenseTipPos(inc);
+                const tipX = tipPos.x, tipY = tipPos.y;
+                const jar = inc.jarId ? jars.find(j => j.id === inc.jarId) : findEnclosingJar(tipX, tipY);
+
+                // 檢查是否沾到廣口瓶內液體（完全加蓋時不會接觸液體）
+                if (jar && !jar.inverted && jar.lidState !== 'closed') {
+                    const totalLiq = getJarLiquidTotal(jar);
+                    if (totalLiq > 0) {
+                        const lh = Math.min(jar.h - 24, (totalLiq / 200) * (jar.h - 24));
+                        const waterTopY = jar.y + jar.h / 2 - lh - 4;
+                        if (tipY >= waterTopY) {
+                            const depth = Math.min(115, tipY - waterTopY);
+                            if (depth > inc.wetDepth) inc.wetDepth = depth;
+                            if (!inc.isWet || inc.state !== 'out') {
+                                inc.isWet = true; inc.state = 'out';
+                                playLabSound('extinguish');
+                                showToast('線香沾濕', '線香碰到液體已浸濕熄滅，無法再點燃。', 'sky');
+                            }
+                        }
+                    }
+                }
+
+                // 打火機或燃燒中的蠟燭點燃線香（密封瓶阻隔瓶外火源）
+                if (!inc.isWet && !inc.isAsh && (inc.state === 'unlit' || inc.state === 'out')) {
+                    const incJar = getActualHostJar('incense', inc);
+                    const hLighter = lighters.find(l => l.isLit && !l.isBroken && Math.hypot(l.x - tipX, (l.y - 30) - tipY) < 42 && canHeatAcrossJars('lighter', l, incJar));
+                    const hProp = !hLighter && props.find(c => c.isBurning && isPropBurnZoneTouchingPoint(c, tipX, tipY, 42) && canHeatAcrossJars('prop', c, incJar));
+                    if (hLighter || hProp) {
+                        inc.state = 'glow';
+                        playLabSound('ignite');
+                        showToast('線香已點燃', '可伸入廣口瓶檢驗氧氣 (O₂) 或二氧化碳 (CO₂)。', 'amber');
+                    }
+                }
+
+                // 氣體檢驗與耗氧（包含已置入密封瓶內的線香）
+                if (jar && (jar.lidState === 'half' || jar.lidState === 'open' || inc.jarId === jar.id) && (inc.state === 'glow' || inc.state === 'bright')) {
+                    if (!canSupportCombustion(jar.gas.o2, jar.gas.co2, 12.0)) {
+                        const isHighCo2 = jar.gas.co2 >= 12.0;
+                        if (inc.state !== 'out') {
+                            playLabSound('extinguish');
+                            if (isHighCo2) {
+                                showToast('二氧化碳滅火', `高濃度二氧化碳 (${jar.gas.co2.toFixed(1)}%) 稀釋氧氣使線香熄滅。`, 'rose');
+                            } else {
+                                showToast('低氧熄滅', `氧氣濃度過低 (${jar.gas.o2.toFixed(1)}%)，線香缺乏助燃物而熄滅。`, 'rose');
+                            }
+                        }
+                        inc.state = 'out';
+                        if (isHighCo2) unlock('incense_out');
+                    } else if (jar.gas.o2 >= 26.0) {
+                        if (inc.state !== 'bright') {
+                            playLabSound('relight');
+                            showToast('高氧復燃', '高濃度氧氣 (O₂) 使餘燼線香劇烈復燃！', 'emerald');
+                        } else {
+                            playLabSound('burn_o2', 260);
+                        }
+                        inc.state = 'bright'; unlock('incense_relight');
+                        const o2Use = 0.012 * timeSpeed;
+                        jar.gas.o2 -= o2Use; jar.gas.co2 += o2Use * 0.85;
+                        jar.temp = Math.min(80, jar.temp + 0.015 * timeSpeed);
+                        normalizeGas(jar.gas);
+                        if (Math.random() < 0.7) particles.push({ kind: 'spark', x: tipX, y: tipY, vx: (Math.random() - 0.5) * 2.2, vy: -1.6 - Math.random() * 1.4, r: 2.5, life: 1.0 });
+                    } else {
+                        inc.state = 'glow';
+                        const o2Use = 0.003 * timeSpeed;
+                        jar.gas.o2 -= o2Use; jar.gas.co2 += o2Use * 0.85;
+                        normalizeGas(jar.gas);
+                    }
+                } else if (inc.state === 'bright') { inc.state = 'glow'; }
+
+                // 線香燃料消耗
+                if (inc.state === 'glow' || inc.state === 'bright') {
+                    const incRate = inc.state === 'bright' ? 0.045 : 0.006;
+                    if (!infiniteFuelMode) inc.fuel = Math.max(0, inc.fuel - incRate * timeSpeed);
+                    if (inc.fuel <= 0) {
+                        inc.state = 'out'; inc.isAsh = true;
+                        playLabSound('extinguish');
+                        showToast('線香已燒完', '線香已燃盡熄滅。', 'amber');
+                    }
+                }
+
+                // 粒子煙霧
+                if ((inc.state === 'glow' || inc.state === 'bright') && Math.random() < 0.34) {
+                    particles.push({ kind: 'smoke', x: tipX + (Math.random() - 0.5) * 4, y: tipY - 6, vx: (Math.random() - 0.5) * 0.35, vy: -0.9 - Math.random() * 0.6, r: 4.5 + Math.random() * 4, life: 1.0 });
+                }
+            });
+
+            // 5. 粒子更新
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += (pt.vx || 0); pt.y += (pt.vy || -0.8);
+                if (pt.kind === 'flying_lid') { pt.vy += 0.44; pt.vx *= 0.992; pt.angle += (pt.vAngle || 0); pt.life -= 0.015; }
+                else if (pt.kind === 'spill') { pt.vy += 0.16; pt.life -= 0.018; }
+                else if (pt.kind === 'smoke') { pt.r += 0.14; pt.life -= 0.012; }
+                else pt.life -= (pt.kind === 'spark' ? 0.045 : 0.016);
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = explosionParticles.length - 1; i >= 0; i--) {
+                const ep = explosionParticles[i];
+                if (ep.kind === 'spark') { ep.prevX = ep.x; ep.prevY = ep.y; }
+                ep.x += ep.vx; ep.y += ep.vy; ep.vy += (ep.gravity || 0); ep.vx *= (ep.drag || 1);
+                if (ep.grow) ep.r += ep.grow;
+                ep.life -= ep.decay;
+                if (ep.life <= 0) explosionParticles.splice(i, 1);
+            }
+            for (let i = explosionShockwaves.length - 1; i >= 0; i--) {
+                const sw = explosionShockwaves[i];
+                sw.r = Math.min(sw.maxR, sw.r + sw.speed); sw.life -= sw.decay;
+                if (sw.life <= 0) explosionShockwaves.splice(i, 1);
+            }
+            if (tickCount % 6 === 0) updateInfoPanel();
+        }
+
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+
+        function getEntityBounds(kind, obj) {
+            if (kind === 'prop') return { l: obj.x - obj.w / 2, r: obj.x + obj.w / 2, t: obj.y - obj.h / 2, b: obj.y + obj.h / 2 };
+            if (kind === 'lighter') return { l: obj.x - 14, r: obj.x + 14, t: obj.y - 28, b: obj.y + 35 };
+            if (kind === 'incense') return { l: obj.x - 26, r: obj.x + 26, t: obj.y - 72, b: obj.y + 70 };
+            return { l: obj.x, r: obj.x, t: obj.y, b: obj.y };
+        }
+
+        function getEntityCompletelyInJar(kind, obj) {
+            const eb = getEntityBounds(kind, obj);
+            for (const jar of jars) {
+                const jl = jar.x - jar.w / 2, jr = jar.x + jar.w / 2;
+                const jt = jar.y - jar.h / 2, jb = jar.y + jar.h / 2;
+                if (eb.l >= jl && eb.r <= jr && eb.t >= jt && eb.b <= jb) return jar;
+            }
+            return null;
+        }
+
+        function getEntityJarOverlap(kind, obj) {
+            if (kind === 'prop') return findEnclosingJar(obj.x, obj.y);
+            if (kind === 'lighter') return findEnclosingJar(obj.x, obj.y - 30) || findEnclosingJar(obj.x, obj.y);
+            if (kind === 'incense') return findEnclosingJar(obj.x - 24, obj.y + 68) || findEnclosingJar(obj.x, obj.y);
+            return null;
+        }
+
+        function renderLoop() {
+            updateSimulation();
+            const w = container.clientWidth, h = container.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.save();
+            const shakeX = screenShakeFrames > 0 ? (Math.random() - 0.5) * screenShakeFrames * 1.2 : 0;
+            const shakeY = screenShakeFrames > 0 ? (Math.random() - 0.5) * screenShakeFrames * 1.2 : 0;
+            ctx.translate(viewOffset.x + shakeX, viewOffset.y + shakeY);
+            ctx.scale(viewScale, viewScale);
+
+            const frontProps = [], backProps = [];
+            props.forEach(p => {
+                const jIn = getEntityCompletelyInJar('prop', p);
+                const jOverlap = getEntityJarOverlap('prop', p);
+                const isInside = Boolean(p.jarId || (jIn && jIn.lidState !== 'closed'));
+                if (isInside) backProps.push(p);
+                else frontProps.push({ p, closedJar: jOverlap && jOverlap.lidState === 'closed' });
+            });
+
+            const insideIncenses = [], outsideIncenses = [];
+            incenses.forEach(inc => {
+                const jIn = getEntityCompletelyInJar('incense', inc);
+                const jOverlap = getEntityJarOverlap('incense', inc);
+                if (inc.jarId || (jIn && jIn.lidState !== 'closed')) insideIncenses.push(inc);
+                else outsideIncenses.push({ inc, closedJar: jOverlap && jOverlap.lidState === 'closed' });
+            });
+
+            const insideLighters = [], outsideLighters = [];
+            lighters.forEach(l => {
+                const jIn = getEntityCompletelyInJar('lighter', l);
+                const jOverlap = getEntityJarOverlap('lighter', l);
+                if (l.jarId || (jIn && jIn.lidState !== 'closed')) insideLighters.push(l);
+                else outsideLighters.push({ l, closedJar: jOverlap && jOverlap.lidState === 'closed' });
+            });
+
+            // 1. 瓶內物件（繪製在廣口瓶玻璃內層）
+            backProps.forEach(p => drawProp(p, 1));
+            insideIncenses.forEach(inc => drawIncense(inc, 1));
+            insideLighters.forEach(l => drawLighter(l, 1));
+            // 2. 廣口瓶本體
+            jars.forEach(jar => drawJar(jar));
+            // 3. 瓶外物件（圖層在廣口瓶前方；經過密封瓶時放大表示在瓶前）
+            frontProps.forEach(({ p, closedJar }) => {
+                const isDragging = draggingEntity && draggingEntity.obj === p;
+                drawProp(p, closedJar ? (isDragging ? 1.14 : 1.08) : 1);
+            });
+            outsideIncenses.forEach(({ inc, closedJar }) => {
+                const isDragging = draggingEntity && draggingEntity.obj === inc;
+                drawIncense(inc, closedJar ? (isDragging ? 1.15 : 1.09) : 1);
+            });
+            outsideLighters.forEach(({ l, closedJar }) => {
+                const isDragging = draggingEntity && draggingEntity.obj === l;
+                drawLighter(l, closedJar ? (isDragging ? 1.16 : 1.10) : 1);
+            });
+
+            particles.forEach(pt => {
+                ctx.save();
+                if (pt.kind === 'flying_lid') {
+                    ctx.globalAlpha = Math.max(0, Math.min(1, pt.life * 1.15));
+                    ctx.translate(pt.x, pt.y);
+                    ctx.rotate(pt.angle || 0);
+                    ctx.fillStyle = 'rgba(14,165,233,0.48)';
+                    ctx.strokeStyle = '#0284c7';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h, 4); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
+                ctx.globalAlpha = Math.max(0, pt.life * (pt.kind === 'smoke' ? 0.55 : 0.9));
+                ctx.fillStyle = pt.kind === 'bubble'
+                    ? (isLightTheme ? 'rgba(56,189,248,0.65)' : 'rgba(224,242,254,0.85)')
+                    : (pt.kind === 'spark' ? (pt.color || '#fde047') : (pt.kind === 'spill' ? pt.color : (isLightTheme ? 'rgba(100,116,139,0.5)' : 'rgba(203,213,225,0.5)')));
+                ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            });
+
+            explosionShockwaves.forEach(sw => {
+                ctx.save(); ctx.globalAlpha = Math.max(0, sw.life * 0.85); ctx.strokeStyle = sw.color; ctx.lineWidth = sw.lineWidth * sw.life;
+                ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+            });
+            explosionParticles.forEach(ep => {
+                ctx.save(); ctx.globalAlpha = Math.max(0, ep.life);
+                if (ep.kind === 'fire') {
+                    const grad = ctx.createRadialGradient(ep.x, ep.y, 1, ep.x, ep.y, ep.r);
+                    grad.addColorStop(0, ep.color); grad.addColorStop(1, 'rgba(239,68,68,0)');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.r, 0, Math.PI * 2); ctx.fill();
+                } else if (ep.kind === 'spark') {
+                    ctx.strokeStyle = ep.color; ctx.lineWidth = ep.r;
+                    ctx.beginPath(); ctx.moveTo(ep.prevX, ep.prevY); ctx.lineTo(ep.x, ep.y); ctx.stroke();
+                }
+                ctx.restore();
+            });
+
+            ctx.restore();
+            if (explosionFlashAlpha > 0.01) {
+                ctx.fillStyle = `rgba(255,237,160,${explosionFlashAlpha.toFixed(3)})`;
+                ctx.fillRect(0, 0, w, h);
+            }
+            requestAnimationFrame(renderLoop);
+        }
+
+        function drawRichFlame(x, y, scale, flick) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const glow = ctx.createRadialGradient(0, -16, 2, 0, -16, 28);
+            glow.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+            glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(0, -16, 28, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.96)';
+            ctx.beginPath();
+            ctx.moveTo(-8, 0);
+            ctx.quadraticCurveTo(-12, -18, flick, -34);
+            ctx.quadraticCurveTo(12, -18, 8, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(-5, 0);
+            ctx.quadraticCurveTo(-6, -12, flick * 0.6, -20);
+            ctx.quadraticCurveTo(6, -12, 5, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.beginPath();
+            ctx.ellipse(0, -3, 3.2, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawJar(jar, isInteracting = false) {
+            const isSel = selectedEntity && selectedEntity.kind === 'jar' && selectedEntity.id === jar.id;
+            ctx.save(); ctx.translate(jar.x, jar.y);
+
+            // 液面高度（正放與倒放皆會隨滲漏下降）
+            const totalLiq = getJarLiquidTotal(jar);
+            if (totalLiq > 0) {
+                const lh = Math.min(jar.h - 24, (totalLiq / 200) * (jar.h - 24));
+                if (jar.hasLimewater) {
+                    const t = jar.limewaterTurbidity;
+                    ctx.fillStyle = `rgba(${220 + t * 30}, ${235 + t * 18}, 248, ${0.42 + t * 0.5})`;
+                } else {
+                    ctx.fillStyle = jar.vinegar > 0 && jar.h2o2 === 0 ? 'rgba(253,224,71,0.42)' : 'rgba(125,211,252,0.40)';
+                }
+                ctx.beginPath();
+                ctx.roundRect(-jar.w / 2 + 5, jar.h / 2 - lh - 4, jar.w - 10, lh, jar.inverted ? [0, 0, 4, 4] : [0, 0, 14, 14]);
+                ctx.fill();
+            }
+
+            // 小蘇打白色粉末層
+            if (jar.bakingSoda > 0) {
+                const ph = Math.min(48, (jar.bakingSoda / 120) * 42);
+                ctx.fillStyle = 'rgba(248,250,252,0.92)';
+                ctx.beginPath();
+                ctx.roundRect(-jar.w / 2 + 8, jar.h / 2 - ph - 4, jar.w - 16, ph, [6, 6, 12, 12]);
+                ctx.fill();
+            }
+
+            // 催化劑堆疊（只要瓶內還有催化劑皆顯示）
+            if (jar.catalysts.length > 0) {
+                const cols = 5, bw = 24, bh = 13, gap = 3;
+                jar.catalysts.forEach((c, idx) => {
+                    const col = idx % cols, row = Math.floor(idx / cols);
+                    const bx = -((cols * (bw + gap) - gap) / 2) + col * (bw + gap);
+                    const by = jar.h / 2 - 18 - row * (bh + 2);
+                    ctx.fillStyle = c === 'mno2' ? '#0f172a' : (c === 'carrot' ? '#ea580c' : (c === 'potato' ? '#eab308' : '#fef3c7'));
+                    ctx.strokeStyle = 'rgba(15,23,42,0.45)'; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 3); ctx.fill(); ctx.stroke();
+                });
+            }
+
+            ctx.strokeStyle = isSel ? '#0284c7' : (isLightTheme ? 'rgba(30,41,59,0.75)' : 'rgba(203,213,225,0.88)');
+            ctx.fillStyle = isLightTheme ? 'rgba(255,255,255,0.18)' : 'rgba(148,163,184,0.08)';
+            ctx.lineWidth = isSel ? 3.5 : 2.5;
+            ctx.beginPath();
+            if (jar.inverted) ctx.roundRect(-jar.w / 2, -jar.h / 2, jar.w, jar.h, [18, 18, 4, 4]);
+            else ctx.roundRect(-jar.w / 2, -jar.h / 2, jar.w, jar.h, [4, 4, 18, 18]);
+            ctx.fill(); ctx.stroke();
+
+            // 水蒸氣凝結霧氣與水珠
+            if (jar.fog > 0.03) {
+                ctx.save();
+                ctx.fillStyle = `rgba(241, 245, 249, ${(jar.fog * 0.26).toFixed(3)})`;
+                ctx.beginPath();
+                if (jar.inverted) ctx.roundRect(-jar.w / 2 + 3, -jar.h / 2 + 3, jar.w - 6, jar.h - 6, [16, 16, 3, 3]);
+                else ctx.roundRect(-jar.w / 2 + 3, -jar.h / 2 + 3, jar.w - 6, jar.h - 6, [3, 3, 16, 16]);
+                ctx.fill();
+                ctx.fillStyle = `rgba(226, 232, 240, ${(jar.fog * 0.55).toFixed(3)})`;
+                [[-48, -58], [42, -46], [-32, -18], [52, 8], [-54, 24], [26, -68], [-12, -42], [38, 36]].forEach(([dx, dy]) => {
+                    ctx.beginPath(); ctx.arc(dx, dy, 2.2, 0, Math.PI * 2); ctx.fill();
+                });
+                ctx.restore();
+            }
+
+            const lidY = jar.inverted ? (jar.h / 2 + 2) : (-jar.h / 2 - 12);
+            if (jar.lidState !== 'open') {
+                const offsetX = jar.lidState === 'half' ? 46 : 0;
+                const isOverpressured = jar.lidState === 'closed' && jar.pressure >= 85;
+                let vibX = 0, vibY = 0, vibAngle = 0;
+                if (isOverpressured) {
+                    const vibIntensity = 0.35 + Math.min(1, (jar.pressure - 85) / 15) * 0.65;
+                    const t = performance.now() * 0.065;
+                    vibX = (Math.sin(t * 1.7) * 1.8 + (Math.random() - 0.5) * 1.4) * vibIntensity;
+                    vibY = (-Math.abs(Math.sin(t * 2.3)) * 4.2 - Math.random() * 1.6) * vibIntensity * (jar.inverted ? -1 : 1);
+                    vibAngle = Math.sin(t * 2.9) * 0.048 * vibIntensity;
+                }
+                ctx.save();
+                ctx.translate(offsetX + vibX, lidY + vibY);
+                ctx.rotate(vibAngle);
+                ctx.fillStyle = isOverpressured ? 'rgba(245,158,11,0.5)' : (jar.lidState === 'closed' ? 'rgba(14,165,233,0.45)' : 'rgba(245,158,11,0.4)');
+                ctx.strokeStyle = isOverpressured ? '#ef4444' : (jar.lidState === 'closed' ? '#0284c7' : '#d97706');
+                ctx.lineWidth = isOverpressured ? 2.5 : 2;
+                ctx.beginPath(); ctx.roundRect(-jar.w / 2 - 6, 0, jar.w + 12, 10, 4); ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+
+            // 按鈕列：⇅ 翻轉、[◀ 狀態 ▶] 瓶蓋開關、× 刪除
+            ctx.fillStyle = '#0d9488'; ctx.beginPath(); ctx.arc(-110, -jar.h / 2 - 42, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('⇅', -110, -jar.h / 2 - 41);
+
+            const canClose = jar.lidState !== 'closed';
+            const canOpen = jar.lidState !== 'open';
+
+            // 左鍵（向內關蓋：不加蓋 -> 開一小縫 -> 加蓋密封）
+            ctx.fillStyle = canClose ? '#0284c7' : (isLightTheme ? '#cbd5e1' : '#334155');
+            ctx.beginPath(); ctx.arc(-68, -jar.h / 2 - 42, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = canClose ? '#ffffff' : (isLightTheme ? '#64748b' : '#64748b');
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('◀', -69, -jar.h / 2 - 41);
+
+            // 中間狀態標籤
+            const lidLabel = jar.lidState === 'closed' ? '加蓋(密封)' : (jar.lidState === 'half' ? '開一小縫' : '不加蓋');
+            ctx.fillStyle = jar.lidState === 'closed' ? '#0284c7' : (jar.lidState === 'half' ? '#d97706' : '#475569');
+            ctx.beginPath(); ctx.roundRect(-47, -jar.h / 2 - 56, 94, 28, 8); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+            ctx.fillText(lidLabel, 0, -jar.h / 2 - 41);
+
+            // 右鍵（向外開蓋：加蓋密封 -> 開一小縫 -> 不加蓋）
+            ctx.fillStyle = canOpen ? '#d97706' : (isLightTheme ? '#cbd5e1' : '#334155');
+            ctx.beginPath(); ctx.arc(68, -jar.h / 2 - 42, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = canOpen ? '#ffffff' : (isLightTheme ? '#64748b' : '#64748b');
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('▶', 69, -jar.h / 2 - 41);
+
+            ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(110, -jar.h / 2 - 42, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('×', 110, -jar.h / 2 - 41);
+            ctx.textBaseline = 'alphabetic';
+
+            // 燒杯上方氣體占比橫線（與圓餅圖同色，無文字）
+            if (showJarGasBar) {
+                const barW = jar.w - 8, barH = 7;
+                const barX = -barW / 2;
+                const barY = -jar.h / 2 - 69;
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3.5); ctx.clip();
+                const segs = getGasSegments(jar.gas);
+                let sx = barX;
+                segs.forEach(s => {
+                    const sw = (Math.max(0, s.val) / 100) * barW;
+                    if (sw > 0) {
+                        ctx.fillStyle = s.color;
+                        ctx.fillRect(sx, barY, sw + 0.5, barH);
+                        sx += sw;
+                    }
+                });
+                ctx.restore();
+                ctx.strokeStyle = isLightTheme ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.22)';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3.5); ctx.stroke();
+            }
+
+            // 右下角十字移動按鈕（與瓶身及倒放透明板保持距離）
+            const mx = jar.w / 2 + 22, my = jar.h / 2 + 28;
+            ctx.fillStyle = isSel ? '#0284c7' : (isLightTheme ? '#475569' : '#334155');
+            ctx.beginPath(); ctx.arc(mx, my, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ffffff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(mx - 7, my); ctx.lineTo(mx + 7, my);
+            ctx.moveTo(mx, my - 7); ctx.lineTo(mx, my + 7);
+            ctx.stroke();
+            [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([dx, dy]) => {
+                const tx = mx + dx * 8.5, ty = my + dy * 8.5;
+                ctx.beginPath();
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(tx - dx * 3.5 + dy * 2.6, ty - dy * 3.5 - dx * 2.6);
+                ctx.lineTo(tx - dx * 3.5 - dy * 2.6, ty - dy * 3.5 + dx * 2.6);
+                ctx.closePath(); ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawProp(p, frontScale = 1) {
+            const isSel = selectedEntity && selectedEntity.kind === 'prop' && selectedEntity.id === p.id;
+            ctx.save(); ctx.translate(p.x, p.y);
+            if (frontScale > 1) {
+                ctx.scale(frontScale, frontScale);
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+            }
+
+            if (isSel) {
+                ctx.strokeStyle = 'rgba(2,132,199,0.85)'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(-p.w / 2 - 10, -p.h / 2 - 10, p.w + 20, p.h + 20, 12); ctx.stroke();
+            }
+
+            if (p.ash) {
+                ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.ellipse(0, p.h / 2 - 12, p.w * 0.48, 14, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(-10, p.h / 2 - 17, p.w * 0.25, 8, 0, 0, Math.PI * 2); ctx.fill();
+            } else if (p.type === 'candle') {
+                const meltH = Math.max(18, (p.h - 22) * (p.fuel / 100));
+                const topY = p.h / 2 - meltH;
+                ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.roundRect(-18, topY, 36, meltH, 6); ctx.fill();
+                ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.ellipse(0, topY + 2, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, topY); ctx.lineTo(0, topY - 12); ctx.stroke();
+                if (p.isBurning) {
+                    const jar = getActualHostJar('prop', p);
+                    const o2 = jar ? jar.gas.o2 : 21.0;
+                    const fs = o2 > 21 ? Math.min(1.9, 1.0 + (o2 - 21) * 0.025) : Math.max(0.32, (o2 - 14.0) / 7.0);
+                    const flick = Math.sin(tickCount * 0.36) * (o2 > 26 ? 4.5 : 2.8);
+                    drawRichFlame(0, topY - 10, fs * 1.15, flick);
+                }
+            } else if (p.type === 'steel_wool') {
+                const rCol = Math.round(100 + p.rust * 0.95), gCol = Math.round(116 - p.rust * 0.65), bCol = Math.round(139 - p.rust * 1.1);
+                ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`; ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = p.isBurning ? '#fb923c' : `rgba(${Math.min(255, rCol + 40)},${gCol + 15},${bCol},0.9)`;
+                ctx.lineWidth = p.isBurning ? 2.5 : 2;
+                for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(Math.sin(i * 2) * 9, Math.cos(i * 3) * 7, 14, 0, Math.PI * 1.5); ctx.stroke(); }
+                if (p.isBurning) {
+                    const jar = getActualHostJar('prop', p);
+                    const o2 = jar ? jar.gas.o2 : 21.0;
+                    const highO2 = o2 > 26;
+                    const glowR = highO2 ? (42 + Math.sin(tickCount * 0.6) * 6) : 32;
+                    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
+                    glow.addColorStop(0, highO2 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(254, 240, 138, 0.75)');
+                    glow.addColorStop(0.55, highO2 ? 'rgba(254, 240, 138, 0.75)' : 'rgba(249, 115, 22, 0.45)');
+                    glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+                }
+            } else {
+                ctx.save();
+                ctx.beginPath(); ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 8); ctx.clip();
+                ctx.fillStyle = PROP_META[p.type].color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                if (p.burnSpread > 0.01) {
+                    const spreadR = p.burnSpread * Math.hypot(p.w, p.h);
+                    const grad = ctx.createRadialGradient(p.hotspotX, p.hotspotY, Math.max(2, spreadR * 0.55), p.hotspotX, p.hotspotY, Math.max(6, spreadR));
+                    grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.75, '#1e293b'); grad.addColorStop(0.92, '#94a3b8'); grad.addColorStop(1, 'rgba(148,163,184,0)');
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.hotspotX, p.hotspotY, spreadR, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.restore();
+                if (p.isBurning) {
+                    const jar = getActualHostJar('prop', p);
+                    const o2 = jar ? jar.gas.o2 : 21.0;
+                    const fs = o2 > 21 ? Math.min(1.85, 1.0 + (o2 - 21) * 0.022) : Math.max(0.38, (o2 - 14.0) / 7.0);
+                    if (p.edgeFlames && p.edgeFlames.length > 0 && p.burnSpread > 0.02) {
+                        const spreadR = p.burnSpread * Math.hypot(p.w, p.h);
+                        p.edgeFlames.forEach(f => {
+                            const r = Math.max(6, spreadR * 0.86 + f.rOffset);
+                            const fx = p.hotspotX + Math.cos(f.ang) * r;
+                            const fy = p.hotspotY + Math.sin(f.ang) * r;
+                            if (Math.abs(fx) <= p.w / 2 + 4 && Math.abs(fy) <= p.h / 2 + 4) {
+                                const t = f.age / f.life;
+                                const env = t < 0.25 ? (t / 0.25) : (t > 0.65 ? Math.max(0, (1 - t) / 0.35) : 1);
+                                const wobble = 0.82 + 0.22 * Math.sin(tickCount * 0.28 + f.phase);
+                                const sf = f.maxScale * env * wobble * Math.min(1.3, fs);
+                                if (sf > 0.06) {
+                                    drawRichFlame(fx, fy, sf, Math.sin(tickCount * 0.42 + f.phase) * 2.5);
+                                }
+                            }
+                        });
+                    }
+                    const centerScale = Math.max(0, 1 - Math.max(0, p.burnSpread - 0.12) / 0.35);
+                    if (centerScale > 0.05) {
+                        const flick = Math.sin(tickCount * 0.4) * (o2 > 26 ? 5 : 3);
+                        drawRichFlame(p.hotspotX, p.hotspotY, fs * 1.15 * centerScale, flick);
+                    }
+                }
+            }
+
+            ctx.textAlign = 'center';
+            if (!p.ash && (p.temp > 28 || p.isBurning)) {
+                const ratio = Math.min(1, (p.temp - 25) / (p.ignition - 25));
+                ctx.fillStyle = isLightTheme ? '#cbd5e1' : '#0f172a'; ctx.fillRect(-44, p.h / 2 + 10, 88, 5);
+                ctx.fillStyle = p.isBurning ? '#ef4444' : '#f59e0b'; ctx.fillRect(-44, p.h / 2 + 10, 88 * ratio, 5);
+                ctx.fillStyle = isLightTheme ? '#b45309' : '#fde68a'; ctx.font = 'bold 16px "JetBrains Mono", monospace';
+                ctx.fillText(`${Math.round(p.temp)}°C`, 0, p.h / 2 + 32);
+            } else {
+                ctx.fillStyle = isLightTheme ? '#0f172a' : '#e2e8f0'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+                const suf = p.ash ? '(灰燼)' : (p.type === 'steel_wool' ? (p.liquid === 'vinegar' ? '(醋)' : (p.liquid === 'water' ? '(水)' : '(乾)')) : '');
+                ctx.fillText(`${p.name}${suf}`, 0, p.h / 2 + 28);
+            }
+
+            // 「可、點、助」三要素燈號（含鋼絲絨球）
+            if (showCombustionBadges) {
+                const jar = getActualHostJar('prop', p);
+                const o2 = jar ? jar.gas.o2 : 21.0;
+                const co2 = jar ? jar.gas.co2 : 0.04;
+                const badges = [
+                    { ch: '可', on: !p.ash && p.fuel > 0 && (p.type !== 'steel_wool' || p.liquid === 'none'), col: '#10b981' },
+                    { ch: '點', on: p.isBurning || p.temp >= p.ignition, col: '#f59e0b' },
+                    { ch: '助', on: canSupportCombustion(o2, co2, p.extinguishedByGas ? 16.0 : 15.0), col: '#06b6d4' }
+                ];
+                badges.forEach((b, idx) => {
+                    const bx = -28 + idx * 28, by = p.h / 2 + 52;
+                    ctx.fillStyle = b.on ? b.col : (isLightTheme ? '#cbd5e1' : '#334155');
+                    ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = b.on ? '#ffffff' : (isLightTheme ? '#475569' : '#94a3b8');
+                    ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'middle';
+                    ctx.fillText(b.ch, bx, by + 0.5);
+                });
+                ctx.textBaseline = 'alphabetic';
+            }
+
+            ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(p.w / 2 + 12, -p.h / 2 - 12, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif'; ctx.textBaseline = 'middle';
+            ctx.fillText('×', p.w / 2 + 12, -p.h / 2 - 11); ctx.textBaseline = 'alphabetic';
+            ctx.restore();
+        }
+
+        function drawLighter(l, frontScale = 1) {
+            ctx.save(); ctx.translate(l.x, l.y);
+            if (frontScale > 1) {
+                ctx.scale(frontScale, frontScale);
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+            }
+            if (l.isBroken) {
+                // 焦黑煙燻外暈
+                const soot = ctx.createRadialGradient(0, -6, 4, 0, -4, 34);
+                soot.addColorStop(0, 'rgba(15, 23, 42, 0.55)');
+                soot.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = soot;
+                ctx.beginPath(); ctx.arc(0, -4, 34, 0, Math.PI * 2); ctx.fill();
+
+                // 破裂缺角的焦黑機身
+                ctx.fillStyle = '#334155';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-14, 30);
+                ctx.lineTo(-14, -4);
+                ctx.lineTo(-8, -11);
+                ctx.lineTo(-2, -3);
+                ctx.lineTo(5, -14);
+                ctx.lineTo(13, -7);
+                ctx.lineTo(14, 30);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // 橘色塑膠焦邊與內部裂痕
+                ctx.strokeStyle = '#ea580c';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-12, -2); ctx.lineTo(-7, -9); ctx.lineTo(-1, -2); ctx.lineTo(5, -12);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(-2, -3); ctx.lineTo(-6, 10); ctx.lineTo(2, 18); ctx.lineTo(-3, 27);
+                ctx.moveTo(5, -6); ctx.lineTo(9, 8); ctx.lineTo(4, 15);
+                ctx.stroke();
+
+                // 炸歪的焦黑防風罩
+                ctx.save();
+                ctx.translate(-5, -20);
+                ctx.rotate(-0.42);
+                ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(-10, -7, 20, 12, [3, 3, 1, 1]); ctx.fill(); ctx.stroke();
+                ctx.restore();
+
+                // 黑色底座與散落碎片
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.roundRect(-14, 28, 28, 7, [0, 0, 7, 7]); ctx.fill();
+                ctx.fillStyle = '#ea580c';
+                ctx.beginPath(); ctx.moveTo(-22, 32); ctx.lineTo(-16, 29); ctx.lineTo(-18, 35); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#475569';
+                ctx.beginPath(); ctx.moveTo(18, 30); ctx.lineTo(24, 33); ctx.lineTo(19, 36); ctx.closePath(); ctx.fill();
+            } else {
+                // 1. 半透明橘色機身與內部丁烷液位
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.roundRect(-14, -14, 28, 48, [4, 4, 8, 8]); ctx.fill();
+                const fuelH = Math.max(0, 34 * (l.fuel / 100));
+                if (fuelH > 0.5) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+                    ctx.fillRect(-10, 26 - fuelH, 6, fuelH);
+                }
+                // 2. 金屬防風罩
+                ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(-12, -28, 24, 15, [4, 4, 1, 1]); ctx.fill(); ctx.stroke();
+                // 3. 紅色點火按鍵
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.roundRect(4, -22, 9, 9, 2); ctx.fill();
+                // 4. 黑色底部底座
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.roundRect(-14, 28, 28, 7, [0, 0, 7, 7]); ctx.fill();
+            }
+
+            if (!l.isBroken && l.isLit) {
+                const jar = getActualHostJar('lighter', l);
+                const o2 = jar ? jar.gas.o2 : 21.0;
+                const fs = o2 > 21 ? Math.min(1.6, 1.0 + (o2 - 21) * 0.018) : 1.0;
+                const flick = Math.sin(tickCount * 0.42) * (o2 > 26 ? 3.8 : 2.5);
+                drawRichFlame(-4, -30, fs, flick);
+            }
+            if (!l.isBroken && l.temp > 45) {
+                ctx.fillStyle = '#e11d48'; ctx.font = 'bold 14px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`過熱 ${Math.round(l.temp)}°C · 壓力 ${Math.round(l.pressure)}%`, 0, -68);
+            }
+            ctx.fillStyle = isLightTheme ? '#0f172a' : (l.isBroken ? '#fb7185' : (l.isLit ? '#fde047' : '#cbd5e1'));
+            ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(l.isBroken ? '已爆裂' : (l.fuel <= 0 ? '打火機 (沒氣)' : (l.isLit ? '打火機 (開)' : '打火機 (關)')), 0, 56);
+
+            ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(28, -32, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif'; ctx.textBaseline = 'middle';
+            ctx.fillText('×', 28, -31); ctx.textBaseline = 'alphabetic';
+            ctx.restore();
+        }
+
+        function drawIncense(inc, frontScale = 1) {
+            ctx.save(); ctx.translate(inc.x, inc.y);
+            if (frontScale > 1) {
+                ctx.scale(frontScale, frontScale);
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+            }
+            // 香腳（紅漆竹籤固定於頂端）與檀香本體（從燃燒端由下往上縮短）
+            const tipPos = getIncenseTipPos(inc);
+            const bodyLen = tipPos.bodyLen;
+            const bodyTop = -42;
+            const bodyBottom = bodyTop + bodyLen;
+
+            ctx.save();
+            ctx.rotate(Math.atan2(140, -48) - Math.PI / 2);
+            // 紅漆香腳（固定長度 38，不隨燃燒縮短）
+            ctx.fillStyle = '#b91c1c';
+            ctx.beginPath(); ctx.roundRect(-2.6, -78, 5.2, 38, 2.5); ctx.fill();
+            // 香粉本體（從 -42 往下延伸 bodyLen）
+            if (bodyLen > 0) {
+                const bodyGrad = ctx.createLinearGradient(-4.2, 0, 4.2, 0);
+                bodyGrad.addColorStop(0, '#78350f'); bodyGrad.addColorStop(0.45, '#b45309'); bodyGrad.addColorStop(1, '#451a03');
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath(); ctx.roundRect(-4.2, bodyTop, 8.4, bodyLen, 3); ctx.fill();
+                // 局部潮濕效果（依浸入深度繪製深色水痕）
+                if (inc.wetDepth > 0) {
+                    const wh = Math.min(bodyLen, inc.wetDepth + 12);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+                    ctx.beginPath(); ctx.roundRect(-4.4, bodyBottom - wh, 8.8, wh, 3); ctx.fill();
+                }
+            }
+            // 香灰頭（位於燃燒端）
+            if (inc.state !== 'unlit') {
+                ctx.fillStyle = inc.isWet ? '#475569' : '#cbd5e1';
+                ctx.beginPath(); ctx.roundRect(-4, bodyBottom - 2, 8, inc.isAsh ? 7 : 11, 3); ctx.fill();
+            }
+            ctx.restore();
+
+            // 餘燼／復燃火焰（緊貼燃燒端）
+            const tipOffX = tipPos.x - inc.x, tipOffY = tipPos.y - inc.y;
+            if (inc.state === 'bright') {
+                const flick = Math.sin(tickCount * 0.45) * 3;
+                drawRichFlame(tipOffX, tipOffY + 2, 1.15, flick);
+            } else if (inc.state === 'glow') {
+                const pulse = 0.85 + Math.sin(tickCount * 0.18) * 0.15;
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(tipOffX, tipOffY, 6.5 * pulse, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.fillStyle = isLightTheme ? '#0f172a' : '#fde68a'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+            const lbl = inc.isAsh ? '線香 (燒完)' : (inc.isWet ? '線香 (濕)' : (inc.state === 'unlit' ? '線香 (新)' : '線香'));
+            ctx.fillText(lbl, 0, -86);
+
+            ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(36, -68, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif'; ctx.textBaseline = 'middle';
+            ctx.fillText('×', 36, -67); ctx.textBaseline = 'alphabetic';
+            ctx.restore();
+        }
+
+        function getGasSegments(gas) {
+            if (!showO2Threshold) {
+                return [
+                    { val: gas.n2, color: '#3b82f6' },
+                    { val: gas.o2, color: '#34d399' },
+                    { val: gas.co2, color: '#f97316' },
+                    { val: gas.other, color: '#e879f9' }
+                ];
+            }
+            const minO2 = 15.0 + Math.max(0, gas.co2) * 0.16;
+            const o2Thresh = Math.min(gas.o2, minO2);
+            const o2Avail = Math.max(0, gas.o2 - minO2);
+            return [
+                { val: gas.n2, color: '#3b82f6' },
+                { val: o2Thresh, color: '#34d399' },
+                { val: o2Avail, color: '#6ee7b7' },
+                { val: gas.co2, color: '#f97316' },
+                { val: gas.other, color: '#e879f9' }
+            ];
+        }
+
+        function drawGasPieChart(gas) {
+            const w = pieCanvas.width, h = pieCanvas.height, cx = w / 2, cy = h / 2, r = 50;
+            pieCtx.clearRect(0, 0, w, h);
+            const slices = getGasSegments(gas);
+            let angle = -Math.PI / 2;
+            slices.forEach(s => {
+                if (s.val <= 0) return;
+                const span = (s.val / 100) * Math.PI * 2;
+                pieCtx.beginPath(); pieCtx.moveTo(cx, cy); pieCtx.arc(cx, cy, r, angle, angle + span); pieCtx.closePath();
+                pieCtx.fillStyle = s.color; pieCtx.fill(); angle += span;
+            });
+            pieCtx.beginPath(); pieCtx.arc(cx, cy, 20, 0, Math.PI * 2);
+            pieCtx.fillStyle = isLightTheme ? '#e8eef5' : '#0f172a'; pieCtx.fill();
+        }
+
+        function updateInfoPanel() {
+            const titleEl = document.getElementById('info-title');
+            const badgeEl = document.getElementById('info-badge');
+            const descEl = document.getElementById('info-desc');
+            const tempEl = document.getElementById('info-temp-state');
+            const pieSec = document.getElementById('gas-pie-section');
+            if (!selectedEntity) {
+                pieSec.classList.add('hidden');
+                titleEl.textContent = '實驗資訊面板';
+                badgeEl.textContent = '待選取';
+                descEl.textContent = '點選廣口瓶、蠟燭、可燃物、打火機或鋼絲絨球，即可查看即時狀態。';
+                tempEl.textContent = '25.0°C · 室溫';
+                return;
+            }
+
+            if (selectedEntity.kind === 'jar') {
+                const jar = jars.find(j => j.id === selectedEntity.id); if (!jar) return;
+                titleEl.textContent = jar.label;
+                const lidTxt = jar.lidState === 'closed' ? '加蓋(密封)' : (jar.lidState === 'half' ? '開一小縫' : '不加蓋');
+                badgeEl.textContent = jar.inverted ? '顛倒' : '正放';
+                const contents = [];
+                if (jar.h2o2 > 0) contents.push(`雙氧水 ${Math.round(jar.h2o2)}mL`);
+                if (jar.water > 0) contents.push(`水 ${Math.round(jar.water)}mL`);
+                if (jar.vinegar > 0) contents.push(`白醋 ${Math.round(jar.vinegar)}mL`);
+                if (jar.bakingSoda > 0) contents.push(`小蘇打 ${Math.round(jar.bakingSoda)}g`);
+                if (jar.hasLimewater) contents.push(`澄清石灰水 (混濁 ${Math.round(jar.limewaterTurbidity * 100)}%)`);
+                if (jar.catalysts.length > 0) contents.push(`催化劑 ×${jar.catalysts.length}`);
+                const pressTxt = jar.pressure > 2 ? `｜超壓 ${Math.round(jar.pressure)}%` : '';
+                descEl.textContent = `瓶口：${lidTxt}${pressTxt}\n內容物：${contents.length ? contents.join('、') : '無（空瓶）'}`;
+                tempEl.textContent = `${jar.temp.toFixed(1)}°C · ${lidTxt}`;
+                pieSec.classList.remove('hidden');
+                document.getElementById('gas-n2-val').textContent = `${jar.gas.n2.toFixed(1)}%`;
+                document.getElementById('gas-o2-val').textContent = `${jar.gas.o2.toFixed(1)}%`;
+                document.getElementById('gas-co2-val').textContent = `${jar.gas.co2.toFixed(2)}%`;
+                document.getElementById('gas-other-val').textContent = `${jar.gas.other.toFixed(2)}%`;
+                drawGasPieChart(jar.gas);
+            } else if (selectedEntity.kind === 'prop') {
+                const p = props.find(it => it.id === selectedEntity.id); if (!p) return;
+                pieSec.classList.add('hidden'); titleEl.textContent = p.name;
+                if (p.type === 'steel_wool') {
+                    badgeEl.textContent = p.isBurning ? '燃燒中' : `生鏽 ${Math.round(p.rust)}%`;
+                    const liqTxt = p.liquid === 'vinegar' ? '食醋 / 乙酸' : (p.liquid === 'water' ? '水' : '無添加');
+                    descEl.textContent = `條件：${liqTxt}｜${p.jarId ? '廣口瓶內' : '桌面上'}`;
+                    tempEl.textContent = `${p.temp.toFixed(1)}°C · 氧化鐵 ${Math.round(p.rust)}%`;
+                } else {
+                    badgeEl.textContent = p.isBurning ? '燃燒中' : (p.ash ? '灰燼' : '未點燃');
+                    descEl.textContent = `燃點 ${p.ignition}°C｜剩餘可燃物 ${Math.round(p.fuel)}%`;
+                    tempEl.textContent = `${p.temp.toFixed(1)}°C · ${badgeEl.textContent}`;
+                }
+            } else if (selectedEntity.kind === 'lighter') {
+                const l = lighters.find(it => it.id === selectedEntity.id); if (!l) return;
+                pieSec.classList.add('hidden'); titleEl.textContent = '打火機';
+                badgeEl.textContent = l.isBroken ? '已爆裂' : (l.fuel <= 0 ? '已耗盡' : (l.isLit ? '點火中' : '已關閉'));
+                descEl.textContent = `剩餘丁烷：${Math.round(l.fuel)}%｜壓力：${Math.round(l.pressure)}%\n點擊切換開關；拖曳加熱物品。`;
+                tempEl.textContent = `${l.temp.toFixed(1)}°C · ${badgeEl.textContent}`;
+            } else {
+                const inc = incenses.find(it => it.id === selectedEntity.id); if (!inc) return;
+                pieSec.classList.add('hidden'); titleEl.textContent = '線香';
+                badgeEl.textContent = inc.isAsh ? '已燒完' : (inc.isWet ? '已沾濕' : (inc.state === 'unlit' ? '未點燃' : (inc.state === 'bright' ? '復燃' : (inc.state === 'out' ? '熄滅' : '餘燼'))));
+                descEl.textContent = inc.isAsh ? '線香已燒完。' : (inc.isWet ? '線香已沾濕，無法再用打火機點燃。' : `剩餘長度：${Math.round(inc.fuel)}%｜需使用開啟中的打火機或蠟燭點燃。`);
+                tempEl.textContent = badgeEl.textContent;
+            }
+        }
+
+        function getScreenCoords(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+        function screenToWorld(sp) { return { x: (sp.x - viewOffset.x) / viewScale, y: (sp.y - viewOffset.y) / viewScale }; }
+
+        canvas.addEventListener('pointerdown', e => {
+            canvas.setPointerCapture(e.pointerId);
+            const sp = getScreenCoords(e); activePointers.set(e.pointerId, sp);
+            if (activePointers.size === 2) {
+                draggingEntity = null; isPanning = false;
+                const pts = Array.from(activePointers.values());
+                initialPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                initialPinchScale = viewScale;
+                initialPinchCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+                initialViewOffset = { ...viewOffset }; return;
+            }
+            const pos = screenToWorld(sp); pointerDownPos = { ...pos };
+            for (let i = jars.length - 1; i >= 0; i--) {
+                const jar = jars[i];
+                const moveX = jar.x + jar.w / 2 + 22, moveY = jar.y + jar.h / 2 + 28;
+                if (Math.hypot(pos.x - moveX, pos.y - moveY) < 19) {
+                    draggingEntity = { kind: 'jar', obj: jar };
+                    dragOffset = { x: pos.x - jar.x, y: pos.y - jar.y };
+                    selectEntity('jar', jar.id);
+                    return;
+                }
+            }
+            for (let i = lighters.length - 1; i >= 0; i--) {
+                const l = lighters[i];
+                if (Math.hypot(pos.x - (l.x + 28), pos.y - (l.y - 32)) < 16) { lighters.splice(i, 1); selectedEntity = null; updateInfoPanel(); playLabSound('delete'); return; }
+                if (Math.hypot(pos.x - l.x, pos.y - l.y) < 42) { draggingEntity = { kind: 'lighter', obj: l }; dragOffset = { x: pos.x - l.x, y: pos.y - l.y }; selectEntity('lighter', l.id); return; }
+            }
+            for (let i = incenses.length - 1; i >= 0; i--) {
+                const inc = incenses[i];
+                if (Math.hypot(pos.x - (inc.x + 36), pos.y - (inc.y - 68)) < 16) { incenses.splice(i, 1); selectedEntity = null; updateInfoPanel(); playLabSound('delete'); return; }
+                if (Math.hypot(pos.x - inc.x, pos.y - inc.y) < 58) { draggingEntity = { kind: 'incense', obj: inc }; dragOffset = { x: pos.x - inc.x, y: pos.y - inc.y }; selectEntity('incense', inc.id); return; }
+            }
+            for (let i = props.length - 1; i >= 0; i--) {
+                const p = props[i];
+                if (Math.hypot(pos.x - (p.x + p.w / 2 + 12), pos.y - (p.y - p.h / 2 - 12)) < 16) { props.splice(i, 1); selectedEntity = null; updateInfoPanel(); playLabSound('delete'); return; }
+                if (Math.abs(pos.x - p.x) <= p.w / 2 + 12 && Math.abs(pos.y - p.y) <= p.h / 2 + 12) { draggingEntity = { kind: 'prop', obj: p }; dragOffset = { x: pos.x - p.x, y: pos.y - p.y }; selectEntity('prop', p.id); return; }
+            }
+            for (let i = jars.length - 1; i >= 0; i--) {
+                const jar = jars[i];
+                const btnY = jar.y - jar.h / 2 - 42;
+                if (Math.hypot(pos.x - (jar.x - 110), pos.y - btnY) < 19) { jar.inverted = !jar.inverted; selectEntity('jar', jar.id); playLabSound('invert'); return; }
+                if (Math.hypot(pos.x - (jar.x + 110), pos.y - btnY) < 19) { jars.splice(i, 1); selectedEntity = null; updateInfoPanel(); playLabSound('delete'); return; }
+                if (Math.hypot(pos.x - (jar.x - 68), pos.y - btnY) < 17) {
+                    if (jar.lidState === 'open') jar.lidState = 'half';
+                    else if (jar.lidState === 'half') jar.lidState = 'closed';
+                    selectEntity('jar', jar.id); playLabSound('lid'); return;
+                }
+                if (Math.hypot(pos.x - (jar.x + 68), pos.y - btnY) < 17) {
+                    if (jar.lidState === 'closed') jar.lidState = 'half';
+                    else if (jar.lidState === 'half') jar.lidState = 'open';
+                    selectEntity('jar', jar.id); playLabSound('lid'); return;
+                }
+                if (Math.abs(pos.x - jar.x) <= jar.w / 2 && Math.abs(pos.y - jar.y) <= jar.h / 2) { draggingEntity = { kind: 'jar', obj: jar }; dragOffset = { x: pos.x - jar.x, y: pos.y - jar.y }; selectEntity('jar', jar.id); return; }
+            }
+            isPanning = true; panStart = { x: sp.x - viewOffset.x, y: sp.y - viewOffset.y };
+        });
+
+        canvas.addEventListener('pointermove', e => {
+            const sp = getScreenCoords(e); if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, sp);
+            if (activePointers.size === 2 && initialPinchDist > 10) {
+                const pts = Array.from(activePointers.values());
+                const currDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                const currCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+                const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, initialPinchScale * (currDist / initialPinchDist)));
+                const ratio = nextScale / initialPinchScale;
+                viewOffset.x = currCenter.x - (initialPinchCenter.x - initialViewOffset.x) * ratio;
+                viewOffset.y = currCenter.y - (initialPinchCenter.y - initialViewOffset.y) * ratio;
+                viewScale = nextScale; return;
+            }
+            if (draggingEntity) {
+                const pos = screenToWorld(sp);
+                const obj = draggingEntity.obj;
+                obj.x = pos.x - dragOffset.x; obj.y = pos.y - dragOffset.y;
+                if (draggingEntity.kind === 'jar') {
+                    // 移動廣口瓶時，瓶內所有物件跟著移動
+                    props.forEach(p => { if (p.jarId === obj.id) { p.x = obj.x + (p.localOffsetX || 0); p.y = obj.y + (p.localOffsetY || 0); } });
+                    lighters.forEach(l => { if (l.jarId === obj.id) { l.x = obj.x + (l.localOffsetX || 0); l.y = obj.y + (l.localOffsetY || 0); } });
+                    incenses.forEach(inc => { if (inc.jarId === obj.id) { inc.x = obj.x + (inc.localOffsetX || 0); inc.y = obj.y + (inc.localOffsetY || 0); } });
+                } else if (obj.jarId) {
+                    const insideJar = getEntityCompletelyInJar(draggingEntity.kind, obj);
+                    if (!insideJar || insideJar.id !== obj.jarId) obj.jarId = null;
+                    else { obj.localOffsetX = obj.x - insideJar.x; obj.localOffsetY = obj.y - insideJar.y; }
+                }
+                return;
+            }
+            if (isPanning && activePointers.size === 1) { viewOffset.x = sp.x - panStart.x; viewOffset.y = sp.y - panStart.y; }
+        });
+
+        function handlePointerEnd(e) {
+            activePointers.delete(e.pointerId);
+            if (activePointers.size < 2) initialPinchDist = 0;
+            if (activePointers.size === 0) isPanning = false;
+            const pos = screenToWorld(getScreenCoords(e));
+            if (draggingEntity && draggingEntity.kind === 'lighter' && pointerDownPos && Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) < 8) {
+                const l = draggingEntity.obj;
+                if (!l.isBroken && l.fuel > 0) { l.isLit = !l.isLit; playLabSound(l.isLit ? 'ignite' : 'click'); updateInfoPanel(); }
+                else if (!l.isBroken && l.fuel <= 0) { showToast('丁烷耗盡', '打火機燃料已用完，無法點火。', 'amber'); }
+            }
+            if (draggingEntity && draggingEntity.kind !== 'jar') {
+                const obj = draggingEntity.obj;
+                const jar = getEntityCompletelyInJar(draggingEntity.kind, obj);
+                if (jar && jar.lidState !== 'closed') {
+                    obj.jarId = jar.id;
+                    obj.localOffsetX = obj.x - jar.x;
+                    obj.localOffsetY = obj.y - jar.y;
+                } else if (!(jar && jar.lidState === 'closed' && obj.jarId === jar.id)) {
+                    obj.jarId = null;
+                }
+            }
+            draggingEntity = null; pointerDownPos = null;
+        }
+        canvas.addEventListener('pointerup', handlePointerEnd);
+        canvas.addEventListener('pointercancel', handlePointerEnd);
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            const sp = getScreenCoords(e), factor = e.deltaY < 0 ? 1.1 : 0.9;
+            const nextScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, viewScale * factor)), ratio = nextScale / viewScale;
+            viewOffset.x = sp.x - (sp.x - viewOffset.x) * ratio; viewOffset.y = sp.y - (sp.y - viewOffset.y) * ratio;
+            viewScale = nextScale;
+        }, { passive: false });
+
+        function renderCabinetItems() {
+            const grid = document.getElementById('cabinet-items-grid'); grid.innerHTML = '';
+            (CABINET_DATA[currentTab] || []).forEach(group => {
+                const header = document.createElement('div');
+                header.className = 'shrink-0 self-center md:self-auto text-base font-black text-sky-600 px-1 pt-1 md:pt-2 whitespace-nowrap';
+                header.textContent = group.category;
+                grid.appendChild(header);
+                group.items.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-press shrink-0 px-2.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-left font-bold text-[15px] text-slate-100 shadow whitespace-nowrap flex items-center gap-2';
+                    btn.onclick = item.action;
+                    btn.innerHTML = `${item.icon}<span class="truncate">${item.name}</span>`;
+                    grid.appendChild(btn);
+                });
+            });
+        }
+
+        function switchCabinetTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-basic').className = tab === 'basic'
+                ? 'btn-press py-1.5 px-2 rounded-lg text-sm font-bold bg-sky-600 text-white shadow text-center whitespace-nowrap'
+                : 'btn-press py-1.5 px-2 rounded-lg text-sm font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 text-center whitespace-nowrap';
+            document.getElementById('tab-extra').className = tab === 'extra'
+                ? 'btn-press py-1.5 px-2 rounded-lg text-sm font-bold bg-indigo-600 text-white shadow text-center whitespace-nowrap'
+                : 'btn-press py-1.5 px-2 rounded-lg text-sm font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 text-center whitespace-nowrap';
+            document.getElementById('cabinet-title').textContent = tab === 'basic' ? '課內實驗櫃' : '課外與化學櫃';
+            renderCabinetItems(); playLabSound('click');
+        }
+
+        function toggleCabinetDrawer() {
+            isCabinetCollapsed = !isCabinetCollapsed;
+            document.getElementById('cabinet-aside').classList.toggle('hidden', isCabinetCollapsed);
+            document.getElementById('cabinet-bookmark-btn').classList.toggle('hidden', !isCabinetCollapsed);
+            resizeCanvas();
+            setTimeout(resizeCanvas, 50);
+            playLabSound('click');
+        }
+        function toggleInfoPanel() {
+            isInfoCollapsed = !isInfoCollapsed;
+            document.getElementById('info-card-body').classList.toggle('hidden', isInfoCollapsed);
+            document.getElementById('info-toggle-text').textContent = isInfoCollapsed ? '展開 ▲' : '收合 ▼';
+            playLabSound('click');
+        }
+        function toggleFormulaModal(show) { document.getElementById('formula-modal').classList.toggle('hidden', !show); playLabSound('click'); }
+        function toggleSoundEffects() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('toggle-sound-state').textContent = soundEnabled ? '開' : '關';
+            const onIcon = document.getElementById('header-sound-on-icon');
+            const offIcon = document.getElementById('header-sound-off-icon');
+            const muteBtn = document.getElementById('header-mute-btn');
+            if (onIcon && offIcon && muteBtn) {
+                onIcon.classList.toggle('hidden', !soundEnabled);
+                offIcon.classList.toggle('hidden', soundEnabled);
+                muteBtn.title = soundEnabled ? '音效：開（點擊靜音）' : '音效：關（點擊開啟）';
+                muteBtn.className = soundEnabled
+                    ? 'btn-press p-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white border border-teal-500/70 shadow flex items-center justify-center shrink-0'
+                    : 'btn-press p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-500 shadow flex items-center justify-center shrink-0';
+            }
+            if (soundEnabled) playLabSound('click');
+        }
+        function toggleLabSetting(key) {
+            let val = false, btnId = '', stateId = '';
+            if (key === 'badges') { showCombustionBadges = !showCombustionBadges; val = showCombustionBadges; btnId = 'toggle-badges-btn'; stateId = 'toggle-badges-state'; }
+            else if (key === 'gasbar') { showJarGasBar = !showJarGasBar; val = showJarGasBar; btnId = 'toggle-gasbar-btn'; stateId = 'toggle-gasbar-state'; }
+            else if (key === 'o2thresh') { showO2Threshold = !showO2Threshold; val = showO2Threshold; btnId = 'toggle-o2thresh-btn'; stateId = 'toggle-o2thresh-state'; }
+            else if (key === 'inffuel') { infiniteFuelMode = !infiniteFuelMode; val = infiniteFuelMode; btnId = 'toggle-inffuel-btn'; stateId = 'toggle-inffuel-state'; }
+            const btn = document.getElementById(btnId);
+            const stateEl = document.getElementById(stateId);
+            if (stateEl) stateEl.textContent = val ? '開' : '關';
+            if (btn) {
+                btn.className = val
+                    ? 'btn-press w-full px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold shadow flex items-center justify-between'
+                    : 'btn-press w-full px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold shadow flex items-center justify-between';
+            }
+            updateInfoPanel();
+            playLabSound('click');
+        }
+        function changeUiFontScale(d) { uiFontScale = Math.max(1.0, Math.min(1.3, Number((uiFontScale + d).toFixed(2)))); document.documentElement.style.fontSize = `${Math.round(16 * uiFontScale)}px`; document.getElementById('font-scale-label').textContent = `${Math.round(uiFontScale * 100)}%`; }
+        function resetUiFontScale() { uiFontScale = 1.0; document.documentElement.style.fontSize = '16px'; document.getElementById('font-scale-label').textContent = '100%'; }
+        function resetViewport() { viewScale = 1.0; viewOffset = { x: 0, y: 0 }; }
+
+        function captureLabSnapshot() {
+            const link = document.createElement('a');
+            link.download = 'BD-Lab+-空氣與燃燒快照.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            playLabSound('click');
+            showToast('快照已匯出', '已儲存目前實驗室畫面。', 'emerald');
+        }
+
+        function clearAllEntities() {
+            jars = []; props = []; lighters = []; incenses = []; particles = [];
+            explosionParticles = []; explosionShockwaves = [];
+            lighterChainQueue = []; pendingExplosionAlert = false;
+            if (dangerModalTimer) { clearTimeout(dangerModalTimer); dangerModalTimer = null; }
+            selectedEntity = null;
+            updateInfoPanel();
+            playLabSound('delete');
+            showToast('已清除全部', '畫布上的所有器材已清空。', 'sky');
+        }
+
+        function resetLaboratory() {
+            jars = []; props = []; lighters = []; incenses = []; particles = [];
+            explosionParticles = []; explosionShockwaves = [];
+            lighterChainQueue = []; pendingExplosionAlert = false;
+            if (dangerModalTimer) { clearTimeout(dangerModalTimer); dangerModalTimer = null; }
+            nextIdNum = 1; timeSpeedIdx = 0; timeSpeed = 1;
+            document.getElementById('time-speed-btn').textContent = '時間 1x';
+            updateMihEasterEgg();
+            resetViewport();
+            loadExperimentPreset('candle_jar');
+        }
+
+        function loadExperimentPreset(preset) {
+            jars = []; props = []; lighters = []; incenses = []; particles = [];
+            lighterChainQueue = []; pendingExplosionAlert = false;
+            if (dangerModalTimer) { clearTimeout(dangerModalTimer); dangerModalTimer = null; }
+            timeSpeedIdx = 0; timeSpeed = 1;
+            document.getElementById('time-speed-btn').textContent = '時間 1x';
+            updateMihEasterEgg();
+            const cx = container.clientWidth / 2, cy = container.clientHeight / 2 + 10;
+            if (preset === 'candle_jar') {
+                const c = spawnProp('candle', cx, cy + 44); c.isBurning = true; c.temp = 520;
+                const j = spawnJar(true, cx, cy); j.lidState = 'closed';
+                c.jarId = j.id; c.localOffsetX = c.x - j.x; c.localOffsetY = c.y - j.y;
+                spawnLighter(cx - 210, cy + 20);
+                selectEntity('jar', j.id);
+                showToast('範本 1：燭火缺氧熄滅', '氧氣 (O₂) 會緩慢消耗至低於 15%，火焰漸小熄滅。', 'amber');
+            } else if (preset === 'oxygen_prep') {
+                const j = spawnJar(false, cx - 50, cy); j.h2o2 = 80; j.catalysts = ['enoki', 'enoki', 'enoki']; j.lidState = 'closed'; j.gas.o2 = 36; normalizeGas(j.gas);
+                spawnIncense(cx + 170, cy - 20);
+                spawnLighter(cx - 235, cy + 20);
+                selectEntity('jar', j.id);
+                showToast('範本 2：雙氧水製氧', '用打火機點燃線香，開蓋後伸入瓶口檢驗氧氣 (O₂)。', 'emerald');
+            } else if (preset === 'rust_compare') {
+                [-220, 0, 220].forEach((dx, i) => {
+                    const j = spawnJar(false, cx + dx, cy); j.lidState = 'closed';
+                    const w = spawnProp('steel_wool', cx + dx, cy + 64); w.liquid = ['none', 'water', 'vinegar'][i]; w.jarId = j.id;
+                });
+                spawnLighter(cx - 375, cy + 20);
+                spawnProp('candle', cx + 390, cy + 20);
+                selectEntity('jar', jars[2].id);
+                showToast('範本 3：鋼絲絨球生鏽對照', '點擊「時間 1x」加速觀察生鏽與氧氣消耗。', 'sky');
+            } else if (preset === 'ignition_compare') {
+                spawnProp('paper', cx - 180, cy + 20);
+                spawnProp('candle', cx - 60, cy + 20);
+                spawnProp('wood', cx + 70, cy + 20);
+                spawnProp('charcoal', cx + 200, cy + 20);
+                const l = spawnLighter(cx - 280, cy + 20); l.isLit = true;
+                showToast('範本 4：不同燃點比較', '拖曳打火機加熱紙張、蠟燭、木材與木炭。', 'rose');
+            }
+        }
+
+        window.onload = function () {
+            applyTheme();
+            resizeCanvas();
+            renderCabinetItems();
+            renderDiscoveryList();
+            resetLaboratory();
+            renderLoop();
+        };
+    </script>
+</body>
+</html>
