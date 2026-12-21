@@ -2928,17 +2928,21 @@
         };
     </script>
     <script type="module">
-  // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import {
+    getDatabase,
+    ref,
+    runTransaction,
+    onValue,
+    push,
+    set,
+    onDisconnect
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
   const firebaseConfig = {
     apiKey: "AIzaSyBexXd35izQ14hBfiO7iiUUOESRLg5X36E",
     authDomain: "bdlab-stats.firebaseapp.com",
+    databaseURL: "https://bdlab-stats-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "bdlab-stats",
     storageBucket: "bdlab-stats.firebasestorage.app",
     messagingSenderId: "447928041443",
@@ -2946,9 +2950,26 @@
     measurementId: "G-Z1NFZ8NQ3J"
   };
 
-  // Initialize Firebase
+  // 記得每個不同的 GitHub Page 換成不同代稱
+  const PAGE_ID = "burning-and-rusting-simulatior";
+
   const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+  const db = getDatabase(app);
+
+  // A. 累計瀏覽次數（進站 +1）
+  runTransaction(ref(db, `stats/${PAGE_ID}/views`), (current) => (current || 0) + 1)
+    .catch(() => {});
+
+  // B. 即時在線追蹤（關網頁／斷線自動移除）
+  const onlineListRef = ref(db, `online/${PAGE_ID}`);
+  onValue(ref(db, ".info/connected"), (snap) => {
+    if (snap.val() === true) {
+      const myConnRef = push(onlineListRef);
+      onDisconnect(myConnRef).remove().then(() => {
+        set(myConnRef, true);
+      });
+    }
+  });
 </script>
 </body>
 </html>
